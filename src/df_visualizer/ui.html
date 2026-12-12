@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dataset Explorer</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #cbd5e1;
+    --border-soft: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --null-bg: #f1f5f9;
+    --null-fg: #475569;
+    --focus: #2563eb;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #0f172a;
+    --border: #475569;
+    --border-soft: #334155;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --accent: #60a5fa;
+    --accent-soft: #172554;
+    --danger: #fca5a5;
+    --danger-bg: #450a0a;
+    --warn: #fcd34d;
+    --warn-bg: #451a03;
+    --ok: #86efac;
+    --ok-bg: #052e16;
+    --null-bg: #334155;
+    --null-fg: #e2e8f0;
+    --focus: #93c5fd;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    font-size: 14px;
+  }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button, input, select { font: inherit; color: inherit; }
+  button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 11px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  [data-theme="dark"] button.primary { color: #0f172a; font-weight: 600; }
+  input, select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 10px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+  .dataset-name {
+    font-weight: 600; color: var(--accent);
+    max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--surface-2); border: 1px solid var(--border-soft);
+  }
+  .pill.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.danger { background: var(--danger-bg); color: var(--danger); }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+
+  .tabs {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0 20px;
+    display: flex; gap: 4px; overflow-x: auto;
+  }
+  .tab {
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    border-radius: 0; padding: 10px 14px; font-weight: 600; color: var(--muted);
+  }
+  .tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .context-bar {
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 7px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .hidden { display: none !important; }
+
+  main { max-width: 1360px; margin: 0 auto; padding: 18px 20px 40px; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: 8px; padding: 16px; margin-bottom: 16px;
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 1rem; }
+  .panel h3 { margin: 0 0 8px; font-size: 0.92rem; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 8px; padding: 14px; }
+  .card-k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 600; }
+  .card-v { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+  th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover td { background: var(--accent-soft); }
+  th button.sort-btn {
+    border: none; background: transparent; padding: 0; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+
+  .stages { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .stage { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border-soft); font-size: 13px; }
+  .stage.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .stage.done { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .progress-bar { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; width: 35%; background: var(--accent); animation: slide 1.3s infinite ease-in-out; }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+
+  .check-item {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border-soft);
+  }
+  .check-item:last-child { border-bottom: none; }
+
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 120px; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+  .bar-track { height: 14px; background: var(--surface-2); border-radius: 4px; overflow: hidden; border: 1px solid var(--border-soft); }
+  .bar-fill { height: 100%; background: var(--accent); }
+  .bar-fill.warn { background: var(--warn); background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.25) 4px, rgba(255,255,255,0.25) 8px); }
+
+  .col-layout { display: grid; grid-template-columns: 270px 1fr; gap: 16px; }
+  @media (max-width: 900px) { .col-layout { grid-template-columns: 1fr; } }
+  .col-list { max-height: 620px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 6px; }
+  .col-item {
+    width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border-soft);
+    border-radius: 0; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .col-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
+  .stat-box { border: 1px solid var(--border-soft); border-radius: 6px; padding: 8px 10px; background: var(--surface-2); }
+  .stat-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .stat-box .v { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+  .popover {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 40;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; min-width: 240px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  }
+  .popover-row { display: flex; flex-direction: column; gap: 6px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    padding: 2px 9px; font-size: 12px;
+  }
+  .chip button { border: none; background: transparent; padding: 0 2px; font-weight: 700; }
+
+  /* Virtualized data preview table */
+  .preview-scroll {
+    max-height: 540px; overflow: auto; border: 1px solid var(--border-soft); border-radius: 6px;
+    background: var(--surface); position: relative;
+  }
+  .preview-table { table-layout: fixed; width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+  .preview-table thead th { position: sticky; top: 0; z-index: 5; border-right: 1px solid var(--border-soft); }
+  .preview-table thead tr.filter-row th { top: 34px; z-index: 4; background: var(--surface); padding: 4px 6px; font-weight: 400; }
+  .preview-table td {
+    height: 34px; max-height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    border-right: 1px solid var(--border-soft); padding: 4px 8px;
+  }
+  .preview-table th.rownum, .preview-table td.rownum {
+    position: sticky; left: 0; z-index: 3; background: var(--surface-2); width: 64px; text-align: right; color: var(--muted);
+  }
+  .preview-table thead th.rownum { z-index: 6; }
+  .resizer {
+    position: absolute; right: 0; top: 0; width: 6px; height: 100%; cursor: col-resize; user-select: none;
+  }
+  .cell-null, .cell-blank, .cell-invalid {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  }
+  .cell-null { background: var(--null-bg); color: var(--null-fg); font-style: italic; }
+  .cell-blank { background: var(--warn-bg); color: var(--warn); }
+  .cell-invalid { background: var(--danger-bg); color: var(--danger); }
+
+  .corr-table td, .corr-table th { text-align: center; min-width: 68px; font-size: 12px; padding: 6px; }
+  .corr-cell { cursor: pointer; font-weight: 600; }
+  .matrix-grid { display: inline-grid; gap: 2px; border: 1px solid var(--border-soft); padding: 6px; border-radius: 6px; }
+  .m-cell { width: 14px; height: 10px; border-radius: 1px; background: var(--ok-bg); border: 1px solid var(--border-soft); }
+  .m-cell.miss { background: var(--danger); border-color: var(--danger); }
+  .notice { padding: 10px 12px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border-soft); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Dataset Explorer</h1>
+    <span id="datasetName" class="dataset-name" title="">Loading…</span>
+    <span id="shapeBadge" class="pill">—</span>
+    <span id="statusPill" class="pill accent">Opening file</span>
+    <span id="sheetSwitcherWrap" class="hidden">
+      <label for="sheetSelect" class="muted">Sheet:</label>
+      <select id="sheetSelect" aria-label="Select worksheet"></select>
+    </span>
+  </div>
+  <div class="top-actions">
+    <button id="themeToggle" type="button" aria-label="Toggle color theme">Dark theme</button>
+    <button id="exportBtn" type="button" aria-haspopup="true" aria-expanded="false">Export report ▾</button>
+    <div id="exportMenu" class="popover hidden" role="dialog" aria-label="Export report options">
+      <div class="popover-row">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+          <input type="checkbox" id="includeRowsChk">
+          Include sample raw rows (HTML/JSON)
+        </label>
+        <button type="button" data-export="html">Download HTML report</button>
+        <button type="button" data-export="json">Download JSON profile</button>
+        <button type="button" data-export="csv">Download CSV column summary</button>
+        <div id="exportStatus" class="muted" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Dashboard sections">
+  <button class="tab" role="tab" id="tab-overview" aria-selected="true" data-tab="overview">Overview</button>
+  <button class="tab" role="tab" id="tab-columns" aria-selected="false" data-tab="columns">Columns</button>
+  <button class="tab" role="tab" id="tab-relationships" aria-selected="false" data-tab="relationships">Relationships</button>
+  <button class="tab" role="tab" id="tab-preview" aria-selected="false" data-tab="preview">Data Preview</button>
+</nav>
+
+<div id="contextBar" class="context-bar hidden">
+  <div id="contextChips" class="chips"></div>
+  <button id="resetAllBtn" type="button">Reset filters &amp; state</button>
+</div>
+
+<main>
+  <section id="loadingPanel" class="panel" aria-live="polite">
+    <h2>Loading &amp; Profiling Dataset</h2>
+    <div id="stageList" class="stages"></div>
+    <div id="loadingMessage" class="muted">Starting…</div>
+    <div class="progress-bar" aria-hidden="true"><div class="progress-fill"></div></div>
+  </section>
+
+  <section id="errorPanel" class="panel hidden" role="alert">
+    <h2 style="color:var(--danger)">Could not load dataset</h2>
+    <p id="errMessage" style="font-weight:600;margin:6px 0"></p>
+    <p id="errHint" class="muted" style="margin:6px 0"></p>
+    <details id="errDetailWrap" class="hidden" style="margin:10px 0">
+      <summary style="cursor:pointer">Technical detail</summary>
+      <pre id="errDetail" style="white-space:pre-wrap;font-size:12px;background:var(--surface-2);padding:10px;border-radius:6px"></pre>
+    </details>
+    <div id="recoveryBox" class="panel" style="margin-top:12px;background:var(--surface-2)">
+      <h3>Recovery options</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+        <label id="recDelimWrap" class="hidden">Delimiter<br><input id="recDelim" placeholder=", or \t or ;" style="width:90px"></label>
+        <label id="recEncWrap" class="hidden">Encoding<br><input id="recEnc" placeholder="utf-8 / cp1252" style="width:120px"></label>
+        <label id="recSheetWrap" class="hidden">Sheet<br><select id="recSheet"></select></label>
+        <label>Row limit (optional)<br><input id="recMaxRows" type="number" min="1" placeholder="e.g. 50000" style="width:120px"></label>
+        <button id="retryLoadBtn" type="button" class="primary">Retry load</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="warningsBanner" class="notice hidden" style="margin-bottom:14px"></div>
+
+  <section id="view-overview" class="hidden">
+    <div id="overviewCards" class="cards"></div>
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Data-Quality Checks</h2>
+        <p class="muted" style="margin-top:-6px">Individual explainable checks; click to inspect affected rows or column details.</p>
+        <div id="qualityList"></div>
+      </div>
+      <div class="panel">
+        <h2>Missing-Value Analysis</h2>
+        <p id="missingRuleNote" class="muted" style="margin-top:-6px"></p>
+        <div id="missingBars"></div>
+        <div id="missingMatrixWrap" style="margin-top:14px"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Column Inventory</h2>
+      <p class="muted" style="margin-top:-6px">Click any column row to inspect its full profile and distribution.</p>
+      <div class="table-wrap">
+        <table id="inventoryTable">
+          <thead>
+            <tr>
+              <th><button class="sort-btn" data-inv-sort="name">Column</button></th>
+              <th><button class="sort-btn" data-inv-sort="inferred_type">Type</button></th>
+              <th><button class="sort-btn" data-inv-sort="non_null">Non-null</button></th>
+              <th><button class="sort-btn" data-inv-sort="missing_pct">Missing %</button></th>
+              <th><button class="sort-btn" data-inv-sort="distinct_count">Distinct</button></th>
+              <th>Distribution</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-columns" class="hidden">
+    <div class="col-layout">
+      <aside class="panel" style="padding:12px">
+        <label for="colSearch" class="muted">Find column</label>
+        <input id="colSearch" type="search" placeholder="Filter column names…" style="width:100%;margin:6px 0 10px">
+        <div id="colList" class="col-list" role="listbox" aria-label="Columns"></div>
+      </aside>
+      <div id="colDetail" class="panel"></div>
+    </div>
+  </section>
+
+  <section id="view-relationships" class="hidden">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">Numeric Correlation Matrix</h2>
+          <div id="relMeta" class="muted"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label for="corrMethod">Method:</label>
+          <select id="corrMethod">
+            <option value="pearson">Pearson (linear)</option>
+            <option value="spearman">Spearman (rank)</option>
+          </select>
+        </div>
+      </div>
+      <div class="notice" id="relNotice" style="margin-bottom:12px"></div>
+      <div id="corrMatrixWrap" class="table-wrap"></div>
+      <div id="excludedNumNote" class="muted" style="margin-top:8px"></div>
+    </div>
+
+    <div id="scatterPanel" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 id="scatterTitle" style="margin:0">Pairwise Scatter</h2>
+        <span id="scatterMeta" class="muted"></span>
+      </div>
+      <div id="scatterChart" style="margin-top:10px"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Numeric vs Categorical</h2>
+        <div id="numCatControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
+        <div id="numCatContent"></div>
+      </div>
+      <div class="panel">
+        <h2>Categorical Pairs (Low Cardinality)</h2>
+        <div id="catPairControls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
+        <div id="catPairContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-preview" class="hidden">
+    <div class="panel" style="padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong id="previewCountLabel">0 rows</strong>
+          <label class="muted">Page size:
+            <select id="pageSizeSel">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
+          </label>
+          <button id="prevPageBtn" type="button">← Prev</button>
+          <span id="pageLabel" class="muted">Page 1</span>
+          <button id="nextPageBtn" type="button">Next →</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;position:relative">
+          <button id="colVisBtn" type="button">Columns ▾</button>
+          <div id="colVisMenu" class="popover hidden"></div>
+          <button id="clearFiltersBtn" type="button">Clear filters</button>
+        </div>
+      </div>
+      <div id="previewFilterChips" class="chips" style="margin-bottom:8px"></div>
+      <div id="cellInspector" class="muted" style="margin-bottom:8px;min-height:18px" aria-live="polite">
+        Focus or hover any cell to inspect its full value.
+      </div>
+      <div id="previewScroll" class="preview-scroll" tabindex="0" aria-label="Interactive data preview table">
+        <table class="preview-table">
+          <thead id="previewHead"></thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const S = {
+    profile: null,
+    tab: "overview",
+    selectedCol: null,
+    invSort: { key: "name", dir: "asc" },
+    relMethod: "pearson",
+    relData: null,
+    preview: {
+      page: 1,
+      pageSize: 50,
+      sortCol: null,
+      sortDir: "asc",
+      filters: [],
+      special: null,
+      visibleCols: null,
+      colWidths: {},
+      data: null,
+    },
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtNum = (v, d = 4) => (v === null || v === undefined || Number.isNaN(v)) ? "—" : Number(v).toLocaleString(undefined, { maximumFractionDigits: d });
+
+  // Theme toggle
+  const savedTheme = localStorage.getItem("dfv_theme") || "light";
+  document.documentElement.dataset.theme = savedTheme;
+  $("themeToggle").textContent = savedTheme === "dark" ? "Light theme" : "Dark theme";
+  $("themeToggle").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("dfv_theme", next);
+    $("themeToggle").textContent = next === "dark" ? "Light theme" : "Dark theme";
+  });
+
+  // Tabs
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  function switchTab(tab) {
+    S.tab = tab;
+    document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    ["overview", "columns", "relationships", "preview"].forEach((t) => {
+      $(`view-${t}`).classList.toggle("hidden", t !== tab || !S.profile);
+    });
+    if (tab === "relationships" && S.profile && !S.relData) loadRelationships();
+    if (tab === "preview" && S.profile && !S.preview.data) loadPreview();
+  }
+
+  // Export menu
+  $("exportBtn").addEventListener("click", () => {
+    const open = !$("exportMenu").classList.contains("hidden");
+    $("exportMenu").classList.toggle("hidden", open);
+    $("exportBtn").setAttribute("aria-expanded", String(!open));
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#exportBtn") && !e.target.closest("#exportMenu")) $("exportMenu").classList.add("hidden");
+    if (!e.target.closest("#colVisBtn") && !e.target.closest("#colVisMenu")) $("colVisMenu").classList.add("hidden");
+  });
+  $("exportMenu").querySelectorAll("[data-export]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const fmt = btn.dataset.export;
+      const inc = $("includeRowsChk").checked ? "1" : "0";
+      $("exportStatus").textContent = `Generating ${fmt.toUpperCase()}…`;
+      try {
+        const res = await fetch(`/api/export?format=${encodeURIComponent(fmt)}&include_rows=${inc}`);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: "Export failed" }));
+          throw new Error(err.error || "Export failed");
+        }
+        const blob = await res.blob();
+        const cd = res.headers.get("Content-Disposition") || "";
+        const m = cd.match(/filename="([^"]+)"/);
+        const fname = m ? m[1] : `report.${fmt}`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = fname; a.click();
+        URL.revokeObjectURL(url);
+        $("exportStatus").textContent = `Downloaded ${fname}`;
+      } catch (err) {
+        $("exportStatus").textContent = `Error: ${err.message}`;
+      }
+    });
+  });
+
+  // Polling staged status
+  async function pollStatus() {
+    try {
+      const res = await fetch("/api/status");
+      const st = await res.json();
+      $("datasetName").textContent = st.filename;
+      $("datasetName").title = st.path;
+      $("statusPill").textContent = st.stage;
+      $("loadingMessage").textContent = st.message;
+
+      const stageList = $("stageList");
+      stageList.innerHTML = st.stages.map((label, idx) => {
+        const cls = st.ready || idx < st.stage_index ? "stage done" : idx === st.stage_index ? "stage active" : "stage";
+        return `<span class="${cls}">${esc(label)}</span>`;
+      }).join("");
+
+      if (st.error) {
+        $("loadingPanel").classList.add("hidden");
+        renderError(st.error, st.options || {});
+        return;
+      }
+      if (st.ready) {
+        $("loadingPanel").classList.add("hidden");
+        $("errorPanel").classList.add("hidden");
+        $("statusPill").className = "pill ok";
+        await loadProfile();
+        return;
+      }
+      setTimeout(pollStatus, 250);
+    } catch {
+      setTimeout(pollStatus, 700);
+    }
+  }
+
+  function renderError(err, opts) {
+    $("statusPill").textContent = "Error";
+    $("statusPill").className = "pill danger";
+    $("errorPanel").classList.remove("hidden");
+    $("errMessage").textContent = err.message || "Failed to load file.";
+    $("errHint").textContent = err.hint || "";
+    if (err.detail) {
+      $("errDetailWrap").classList.remove("hidden");
+      $("errDetail").textContent = err.detail;
+    } else {
+      $("errDetailWrap").classList.add("hidden");
+    }
+    const rec = err.recovery || {};
+    const showDelim = Boolean(rec.allow_delim_options);
+    $("recDelimWrap").classList.toggle("hidden", !showDelim);
+    $("recEncWrap").classList.toggle("hidden", !showDelim);
+    $("recDelim").value = rec.delimiter || opts.delimiter || "";
+    $("recEnc").value = rec.encoding || opts.encoding || "";
+
+    const sheets = rec.available_sheets || [];
+    $("recSheetWrap").classList.toggle("hidden", sheets.length === 0);
+    if (sheets.length > 0) {
+      $("recSheet").innerHTML = sheets.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+    }
+  }
+
+  $("retryLoadBtn").addEventListener("click", () => reloadWith({
+    delimiter: $("recDelim").value.replace("\\t", "\t") || null,
+    encoding: $("recEnc").value || null,
+    sheet: $("recSheetWrap").classList.contains("hidden") ? null : $("recSheet").value,
+    max_rows: $("recMaxRows").value ? Number($("recMaxRows").value) : null,
+  }));
+
+  async function reloadWith(body) {
+    S.profile = null; S.relData = null; S.preview.data = null;
+    ["overview", "columns", "relationships", "preview"].forEach((t) => $(`view-${t}`).classList.add("hidden"));
+    $("errorPanel").classList.add("hidden");
+    $("loadingPanel").classList.remove("hidden");
+    await fetch("/api/reload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    pollStatus();
+  }
+
+  async function loadProfile() {
+    const res = await fetch("/api/profile");
+    S.profile = await res.json();
+    const src = S.profile.source;
+    const ov = S.profile.overview;
+    $("shapeBadge").textContent = `${ov.rows.toLocaleString()} × ${ov.columns}`;
+    if (!S.selectedCol && S.profile.columns.length > 0) S.selectedCol = S.profile.columns[0].name;
+    if (!S.preview.visibleCols) S.preview.visibleCols = S.profile.columns.map((c) => c.name);
+
+    // Excel sheet switcher
+    if (src.available_sheets && src.available_sheets.length > 1) {
+      $("sheetSwitcherWrap").classList.remove("hidden");
+      $("sheetSelect").innerHTML = src.available_sheets.map((s) =>
+        `<option value="${esc(s)}" ${s === src.sheet_name ? "selected" : ""}>${esc(s)}</option>`
+      ).join("");
+      $("sheetSelect").onchange = () => reloadWith({ sheet: $("sheetSelect").value });
+    } else {
+      $("sheetSwitcherWrap").classList.add("hidden");
+    }
+
+    if (src.warnings && src.warnings.length) {
+      $("warningsBanner").classList.remove("hidden");
+      $("warningsBanner").innerHTML = src.warnings.map((w) => `<div>• ${esc(w)}</div>`).join("");
+    } else {
+      $("warningsBanner").classList.add("hidden");
+    }
+
+    renderOverview();
+    renderColumnExplorer();
+    updateContextBar();
+    switchTab(S.tab);
+  }
+
+  // Context / filter persistence
+  function updateContextBar() {
+    const chips = [];
+    if (S.selectedCol) {
+      chips.push(`<span class="chip">Selected column: <strong>${esc(S.selectedCol)}</strong></span>`);
+    }
+    if (S.preview.special) {
+      chips.push(`<span class="chip">Special filter: ${esc(S.preview.special.special)} <button type="button" data-clear-special aria-label="Remove special filter">×</button></span>`);
+    }
+    S.preview.filters.forEach((f, idx) => {
+      const desc = `${f.column} ${f.op}${f.value !== undefined ? ` "${f.value}"` : f.min !== undefined || f.max !== undefined ? ` [${f.min ?? ""}..${f.max ?? ""}]` : ""}`;
+      chips.push(`<span class="chip">${esc(desc)} <button type="button" data-rm-flt="${idx}" aria-label="Remove filter">×</button></span>`);
+    });
+
+    const hasFilters = Boolean(S.preview.special || S.preview.filters.length);
+    $("contextBar").classList.toggle("hidden", chips.length === 0);
+    $("contextChips").innerHTML = chips.join("");
+    $("previewFilterChips").innerHTML = hasFilters ? chips.filter((c) => !c.includes("Selected column:")).join("") : "<span class='muted'>No active row filters.</span>";
+
+    document.querySelectorAll("[data-clear-special]").forEach((b) => b.addEventListener("click", () => {
+      S.preview.special = null; S.preview.page = 1; updateContextBar(); loadPreview();
+    }));
+    document.querySelectorAll("[data-rm-flt]").forEach((b) => b.addEventListener("click", () => {
+      S.preview.filters.splice(Number(b.dataset.rmFlt), 1); S.preview.page = 1; updateContextBar(); loadPreview();
+    }));
+  }
+
+  $("resetAllBtn").addEventListener("click", () => {
+    S.preview.filters = [];
+    S.preview.special = null;
+    S.preview.sortCol = null;
+    S.preview.page = 1;
+    S.preview.visibleCols = S.profile.columns.map((c) => c.name);
+    updateContextBar();
+    if (S.tab === "preview") loadPreview();
+  });
+
+  function jumpToPreviewWith({ filter = null, special = null } = {}) {
+    S.preview.filters = filter ? [filter] : [];
+    S.preview.special = special;
+    S.preview.page = 1;
+    S.preview.data = null;
+    updateContextBar();
+    switchTab("preview");
+  }
+
+  // Overview rendering
+  function renderOverview() {
+    const ov = S.profile.overview;
+    const typeMix = Object.entries(ov.type_mix).map(([k, v]) => `${v} ${k}`).join(" · ");
+    const dupText = ov.duplicate_rows !== null ? `${ov.duplicate_rows.toLocaleString()} (${ov.duplicate_pct}%)` : "Skipped";
+    $("overviewCards").innerHTML = [
+      { k: "Rows × Columns", v: `${ov.rows.toLocaleString()} × ${ov.columns}`, sub: S.profile.source.file_size_human },
+      { k: "Estimated Memory", v: ov.memory_human, sub: ov.memory_note },
+      { k: "Data-Type Mix", v: `${ov.columns} columns`, sub: typeMix },
+      { k: "Missing Cells", v: `${ov.missing_cells.toLocaleString()} (${ov.missing_pct}%)`, sub: `Blank strings: ${ov.blank_cells.toLocaleString()}` },
+      { k: "Duplicate Rows", v: dupText, sub: ov.duplicate_note || "Exact full-row matches" },
+    ].map((c) => `<div class="card"><div class="card-k">${esc(c.k)}</div><div class="card-v">${esc(c.v)}</div><div class="muted">${esc(c.sub)}</div></div>`).join("");
+
+    // Quality checks
+    const checks = S.profile.quality_checks;
+    $("qualityList").innerHTML = checks.length === 0
+      ? `<div class="muted">No notable quality flags detected under default rules.</div>`
+      : checks.slice(0, 20).map((chk, idx) => {
+          const badgeCls = chk.severity === "Potential issue" ? "pill danger" : chk.severity === "Check" ? "pill warn" : "pill";
+          const btnLabel = chk.action?.type === "column" ? "Open column" : "Inspect rows";
+          return `<div class="check-item">
+            <div>
+              <span class="${badgeCls}">${esc(chk.severity)}</span>
+              <strong style="margin-left:6px">${esc(chk.title)}</strong>
+              <div class="muted" style="margin-top:3px">${esc(chk.rule)}</div>
+            </div>
+            <button type="button" data-chk-idx="${idx}">${btnLabel}</button>
+          </div>`;
+        }).join("");
+
+    $("qualityList").querySelectorAll("[data-chk-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chk = checks[Number(btn.dataset.chkIdx)];
+        if (chk.action.type === "column") {
+          S.selectedCol = chk.action.column;
+          renderColumnExplorer(); updateContextBar(); switchTab("columns");
+        } else if (chk.action.type === "special") {
+          jumpToPreviewWith({ special: chk.action });
+        } else if (chk.action.type === "filter") {
+          jumpToPreviewWith({ filter: chk.action });
+        }
+      });
+    });
+
+    // Missingness
+    $("missingRuleNote").textContent = ov.missing_rule;
+    const ranked = S.profile.missingness.ranked.filter((r) => r.missing > 0 || r.blank_count > 0);
+    $("missingBars").innerHTML = ranked.length === 0
+      ? `<div class="muted">Zero missing cells or blank strings across all columns.</div>`
+      : ranked.slice(0, 15).map((r) => `
+          <div class="bar-row">
+            <button type="button" class="sort-btn" data-miss-col="${esc(r.name)}" title="Filter preview to missing rows in ${esc(r.name)}" style="justify-content:flex-start;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</button>
+            <div class="bar-track" aria-label="${esc(r.name)} ${r.missing_pct}% missing"><div class="bar-fill ${r.missing_pct >= 20 ? "warn" : ""}" style="width:${Math.max(2, r.missing_pct)}%"></div></div>
+            <span class="muted">${r.missing.toLocaleString()} (${r.missing_pct}%)${r.blank_count ? ` · ${r.blank_count} blank` : ""}</span>
+          </div>`).join("");
+
+    $("missingBars").querySelectorAll("[data-miss-col]").forEach((b) => {
+      b.addEventListener("click", () => jumpToPreviewWith({ filter: { column: b.dataset.missCol, op: "is_null" } }));
+    });
+
+    const mx = S.profile.missingness.matrix;
+    if (mx.mode === "omitted") {
+      $("missingMatrixWrap").innerHTML = `<div class="muted">${esc(mx.reason)}</div>`;
+    } else {
+      const cols = mx.columns.length;
+      const cells = mx.rows.map((r) => r.missing.map((m, ci) =>
+        `<span class="m-cell ${m ? "miss" : ""}" title="Row ${r.row} · ${esc(mx.columns[ci])}: ${m ? "Missing" : "Present"}"></span>`
+      ).join("")).join("");
+      $("missingMatrixWrap").innerHTML = `
+        <div class="muted" style="margin-bottom:6px">Missingness Matrix (${esc(mx.reason)} Red = missing)</div>
+        <div style="overflow-x:auto"><div class="matrix-grid" style="grid-template-columns:repeat(${cols},14px)">${cells}</div></div>`;
+    }
+
+    renderInventoryTable();
+  }
+
+  function renderInventoryTable() {
+    const { key, dir } = S.invSort;
+    const cols = [...S.profile.columns].sort((a, b) => {
+      const va = a[key], vb = b[key];
+      const cmp = typeof va === "number" ? va - vb : String(va).localeCompare(String(vb));
+      return dir === "asc" ? cmp : -cmp;
+    });
+
+    const tbody = $("inventoryTable").querySelector("tbody");
+    tbody.innerHTML = cols.map((c) => `
+      <tr class="clickable" tabindex="0" data-inv-col="${esc(c.name)}">
+        <td><strong>${esc(c.name)}</strong> <span class="muted">(${esc(c.source_dtype)})</span></td>
+        <td><span class="pill">${esc(c.inferred_type)}</span></td>
+        <td>${c.non_null.toLocaleString()}</td>
+        <td>${c.missing_pct}%</td>
+        <td>${c.distinct_count.toLocaleString()} <span class="muted">(${c.distinct_pct}%)</span></td>
+        <td>${miniSparkSvg(c)}</td>
+      </tr>`).join("");
+
+    tbody.querySelectorAll("tr").forEach((tr) => {
+      const open = () => {
+        S.selectedCol = tr.dataset.invCol;
+        renderColumnExplorer(); updateContextBar(); switchTab("columns");
+      };
+      tr.addEventListener("click", open);
+      tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    });
+  }
+
+  $("inventoryTable").querySelectorAll("[data-inv-sort]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.invSort;
+      S.invSort = { key: k, dir: S.invSort.key === k && S.invSort.dir === "asc" ? "desc" : "asc" };
+      renderInventoryTable();
+    });
+  });
+
+  function miniSparkSvg(c) {
+    const s = c.summary;
+    let vals = [];
+    if (c.inferred_type === "integer" || c.inferred_type === "decimal") vals = (s.histogram || []).map((b) => b.count);
+    else if (c.inferred_type === "date/time") vals = (s.time_bins || []).map((b) => b.count);
+    else if (c.inferred_type === "boolean") vals = [s.true_count || 0, s.false_count || 0, s.null_count || 0];
+    else vals = (s.top_categories || []).slice(0, 8).map((x) => x.count);
+    if (!vals.length || Math.max(...vals) === 0) return `<span class="muted">—</span>`;
+    const mx = Math.max(...vals), w = 100, h = 22, bw = Math.max(3, (w - (vals.length - 1) * 2) / vals.length);
+    const rects = vals.map((v, i) => {
+      const bh = Math.max(1, (v / mx) * (h - 2));
+      return `<rect x="${(i * (bw + 2)).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="var(--accent)"/>`;
+    }).join("");
+    return `<svg width="${w}" height="${h}" aria-hidden="true">${rects}</svg>`;
+  }
+
+  // Column Explorer
+  $("colSearch").addEventListener("input", renderColumnList);
+
+  function renderColumnList() {
+    const q = $("colSearch").value.trim().toLowerCase();
+    const list = S.profile.columns.filter((c) => c.name.toLowerCase().includes(q));
+    $("colList").innerHTML = list.map((c) => `
+      <button type="button" role="option" aria-selected="${c.name === S.selectedCol}" class="col-item ${c.name === S.selectedCol ? "active" : ""}" data-col="${esc(c.name)}">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span>
+        <span class="pill">${esc(c.inferred_type)}</span>
+      </button>`).join("");
+
+    $("colList").querySelectorAll("[data-col]").forEach((b) => {
+      b.addEventListener("click", () => {
+        S.selectedCol = b.dataset.col;
+        renderColumnExplorer(); updateContextBar();
+      });
+    });
+  }
+
+  function renderColumnExplorer() {
+    renderColumnList();
+    const col = S.profile.columns.find((c) => c.name === S.selectedCol) || S.profile.columns[0];
+    if (!col) return;
+    const s = col.summary;
+
+    const badges = [
+      `<span class="pill accent">${esc(col.inferred_type)}</span>`,
+      `<span class="pill">source: ${esc(col.source_dtype)}</span>`,
+      col.is_near_unique ? `<span class="pill warn">Likely identifier (≥98% distinct)</span>` : "",
+      col.is_constant ? `<span class="pill">Constant</span>` : "",
+      col.is_approximate ? `<span class="pill warn">Sampled (${col.sample_size.toLocaleString()} rows)</span>` : "",
+    ].join(" ");
+
+    const notesHtml = col.type_notes.length
+      ? `<div class="notice" style="margin:10px 0">${col.type_notes.map((n) => `<div>• ${esc(n)}</div>`).join("")}</div>` : "";
+
+    let typeSection = "";
+    if (col.inferred_type === "integer" || col.inferred_type === "decimal") {
+      typeSection = `
+        <div class="stats-grid">
+          <div class="stat-box"><div class="k">Mean</div><div class="v">${fmtNum(s.mean)}</div></div>
+          <div class="stat-box"><div class="k">Std Dev</div><div class="v">${fmtNum(s.std)}</div></div>
+          <div class="stat-box"><div class="k">Min</div><div class="v">${fmtNum(s.min)}</div></div>
+          <div class="stat-box"><div class="k">Q25</div><div class="v">${fmtNum(s.q25)}</div></div>
+          <div class="stat-box"><div class="k">Median</div><div class="v">${fmtNum(s.median)}</div></div>
+          <div class="stat-box"><div class="k">Q75</div><div class="v">${fmtNum(s.q75)}</div></div>
+          <div class="stat-box"><div class="k">Max</div><div class="v">${fmtNum(s.max)}</div></div>
+          <div class="stat-box"><div class="k">IQR Outliers (1.5×IQR)</div><div class="v">${s.outlier_count} (${s.outlier_pct}%)</div></div>
+        </div>
+        ${s.outlier_count > 0 ? `<button type="button" id="inspectOutliersBtn" style="margin-bottom:10px">Filter preview to ${s.outlier_count} outlier candidates</button>` : ""}
+        <h3>Histogram <span class="muted">(click any bar to filter preview)</span></h3>
+        <div id="colHistWrap">${renderHistogramSvg(s.histogram)}</div>
+        <h3>Box Plot</h3>
+        <div>${renderBoxPlotSvg(s)}</div>`;
+    } else if (col.inferred_type === "date/time") {
+      typeSection = `
+        <div class="stats-grid">
+          <div class="stat-box"><div class="k">Earliest</div><div class="v">${esc(s.min || "—")}</div></div>
+          <div class="stat-box"><div class="k">Latest</div><div class="v">${esc(s.max || "—")}</div></div>
+          <div class="stat-box"><div class="k">Span</div><div class="v">${fmtNum(s.span_days, 1)} days</div></div>
+        </div>
+        <h3>Timeline Distribution <span class="muted">(click any bar to filter preview)</span></h3>
+        <div id="colTimeWrap">${renderTimeBinsSvg(s.time_bins)}</div>`;
+    } else if (col.inferred_type === "boolean") {
+      typeSection = `
+        <div class="stats-grid">
+          <div class="stat-box"><div class="k">True</div><div class="v">${s.true_count.toLocaleString()} (${s.true_pct}%)</div></div>
+          <div class="stat-box"><div class="k">False</div><div class="v">${s.false_count.toLocaleString()} (${s.false_pct}%)</div></div>
+          <div class="stat-box"><div class="k">Null</div><div class="v">${s.null_count.toLocaleString()} (${s.null_pct}%)</div></div>
+        </div>`;
+    } else if (!s.chart_suppressed && s.top_categories?.length) {
+      typeSection = `<h3>Top Categories <span class="muted">(click a bar to filter preview)</span></h3><div id="colCatBars">${renderCategoryBars(s.top_categories, s.other_count)}</div>`;
+    }
+
+    const freqRows = col.frequent_values.map((f) =>
+      `<tr><td title="${esc(f.full_label)}">${esc(f.label)}</td><td>${f.count.toLocaleString()}</td><td>${f.pct}%</td></tr>`
+    ).join("");
+
+    const sampleHtml = col.sample_values.map((sv) =>
+      `<span class="pill" title="${esc(sv.full)}">${esc(sv.display)}</span>`
+    ).join(" ");
+
+    $("colDetail").innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0 0 6px">${esc(col.name)}</h2>
+          <div>${badges}</div>
+        </div>
+        <button type="button" id="colFilterMissingBtn" ${col.missing === 0 ? "disabled" : ""}>Filter missing rows (${col.missing})</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="k">Non-null</div><div class="v">${col.non_null.toLocaleString()}</div></div>
+        <div class="stat-box"><div class="k">Missing</div><div class="v">${col.missing.toLocaleString()} (${col.missing_pct}%)</div></div>
+        <div class="stat-box"><div class="k">Blank strings</div><div class="v">${col.blank_count.toLocaleString()}</div></div>
+        <div class="stat-box"><div class="k">Distinct</div><div class="v">${col.distinct_count.toLocaleString()} (${col.distinct_pct}%)</div></div>
+      </div>
+      ${notesHtml}
+      ${typeSection}
+      <div class="grid-2" style="margin-top:14px">
+        <div>
+          <h3>Frequent Values</h3>
+          <div class="table-wrap"><table><thead><tr><th>Value</th><th>Count</th><th>%</th></tr></thead><tbody>${freqRows || "<tr><td colspan='3' class='muted'>None</td></tr>"}</tbody></table></div>
+          ${col.other_count > 0 ? `<div class="muted" style="margin-top:4px">Other values: ${col.other_count.toLocaleString()}</div>` : ""}
+        </div>
+        <div>
+          <h3>Sample Values</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">${sampleHtml || "<span class='muted'>None</span>"}</div>
+        </div>
+      </div>`;
+
+    $("colFilterMissingBtn")?.addEventListener("click", () => jumpToPreviewWith({ filter: { column: col.name, op: "is_null" } }));
+    $("inspectOutliersBtn")?.addEventListener("click", () => jumpToPreviewWith({
+      filter: { column: col.name, op: "outlier", low: s.outlier_low, high: s.outlier_high },
+    }));
+    $("colHistWrap")?.querySelectorAll("[data-bin-idx]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const b = s.histogram[Number(el.dataset.binIdx)];
+        jumpToPreviewWith({ filter: { column: col.name, op: "range", min: b.x0, max: b.x1 } });
+      });
+    });
+    $("colTimeWrap")?.querySelectorAll("[data-tbin-idx]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const b = s.time_bins[Number(el.dataset.tbinIdx)];
+        jumpToPreviewWith({ filter: { column: col.name, op: "range", min: b.start, max: b.end } });
+      });
+    });
+    $("colCatBars")?.querySelectorAll("[data-cat-val]").forEach((el) => {
+      el.addEventListener("click", () => jumpToPreviewWith({ filter: { column: col.name, op: "eq", value: el.dataset.catVal } }));
+    });
+  }
+
+  function renderHistogramSvg(bins) {
+    if (!bins || !bins.length) return `<div class="muted">No finite numeric values to plot.</div>`;
+    const mx = Math.max(...bins.map((b) => b.count), 1);
+    const w = 620, h = 160, padL = 38, padB = 26, cw = w - padL - 12, ch = h - padB - 12;
+    const bw = cw / bins.length;
+    const bars = bins.map((b, i) => {
+      const bh = (b.count / mx) * ch;
+      const x = padL + i * bw, y = 10 + (ch - bh);
+      return `<rect data-bin-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--accent)" style="cursor:pointer"><title>[${fmtNum(b.x0)}, ${fmtNum(b.x1)}]: ${b.count.toLocaleString()} rows</title></rect>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:640px" role="img" aria-label="Numeric histogram">
+      <line x1="${padL}" y1="10" x2="${padL}" y2="${10 + ch}" stroke="var(--border)"/>
+      <line x1="${padL}" y1="${10 + ch}" x2="${w - 12}" y2="${10 + ch}" stroke="var(--border)"/>
+      <text x="${padL - 4}" y="18" text-anchor="end" font-size="11" fill="var(--muted)">${mx}</text>
+      <text x="${padL}" y="${h - 6}" font-size="11" fill="var(--muted)">${fmtNum(bins[0].x0)}</text>
+      <text x="${w - 12}" y="${h - 6}" text-anchor="end" font-size="11" fill="var(--muted)">${fmtNum(bins[bins.length - 1].x1)}</text>
+      ${bars}
+    </svg>`;
+  }
+
+  function renderBoxPlotSvg(s) {
+    if (s.min === null || s.max === null || s.min === s.max) return `<div class="muted">Single distinct value (${fmtNum(s.min)}).</div>`;
+    const w = 620, h = 64, pad = 28, span = s.max - s.min;
+    const sx = (v) => pad + ((v - s.min) / span) * (w - pad * 2);
+    const xMin = sx(s.min), xQ1 = sx(s.q25), xMed = sx(s.median), xQ3 = sx(s.q75), xMax = sx(s.max);
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:640px" role="img" aria-label="Box plot summary">
+      <line x1="${xMin}" y1="26" x2="${xMax}" y2="26" stroke="var(--muted)" stroke-width="2"/>
+      <line x1="${xMin}" y1="16" x2="${xMin}" y2="36" stroke="var(--muted)" stroke-width="2"/>
+      <line x1="${xMax}" y1="16" x2="${xMax}" y2="36" stroke="var(--muted)" stroke-width="2"/>
+      <rect x="${xQ1}" y="12" width="${Math.max(2, xQ3 - xQ1)}" height="28" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+      <line x1="${xMed}" y1="12" x2="${xMed}" y2="40" stroke="var(--accent)" stroke-width="3"/>
+      <text x="${xMin}" y="56" font-size="11" fill="var(--muted)">min ${fmtNum(s.min)}</text>
+      <text x="${xMed}" y="56" text-anchor="middle" font-size="11" fill="var(--text)">med ${fmtNum(s.median)}</text>
+      <text x="${xMax}" y="56" text-anchor="end" font-size="11" fill="var(--muted)">max ${fmtNum(s.max)}</text>
+    </svg>`;
+  }
+
+  function renderTimeBinsSvg(bins) {
+    if (!bins || !bins.length) return `<div class="muted">Not enough distinct dates to bin.</div>`;
+    const mx = Math.max(...bins.map((b) => b.count), 1);
+    const w = 620, h = 150, padL = 36, padB = 26, cw = w - padL - 12, ch = h - padB - 12;
+    const bw = cw / bins.length;
+    const bars = bins.map((b, i) => {
+      const bh = (b.count / mx) * ch;
+      return `<rect data-tbin-idx="${i}" x="${(padL + i * bw).toFixed(1)}" y="${(10 + ch - bh).toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}" fill="var(--accent)" style="cursor:pointer"><title>${esc(b.label)}: ${b.count.toLocaleString()}</title></rect>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:640px" role="img" aria-label="Time-binned counts">
+      <line x1="${padL}" y1="${10 + ch}" x2="${w - 12}" y2="${10 + ch}" stroke="var(--border)"/>
+      <text x="${padL}" y="${h - 6}" font-size="11" fill="var(--muted)">${esc(bins[0].label)}</text>
+      <text x="${w - 12}" y="${h - 6}" text-anchor="end" font-size="11" fill="var(--muted)">${esc(bins[bins.length - 1].label)}</text>
+      ${bars}
+    </svg>`;
+  }
+
+  function renderCategoryBars(cats, otherCount) {
+    const html = cats.map((c) => `
+      <div class="bar-row">
+        <button type="button" class="sort-btn" data-cat-val="${esc(c.value ?? c.label)}" title="${esc(c.full_label)}" style="justify-content:flex-start;overflow:hidden;text-overflow:ellipsis">${esc(c.label)}</button>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, c.pct)}%"></div></div>
+        <span class="muted">${c.count.toLocaleString()} (${c.pct}%)</span>
+      </div>`).join("");
+    return html + (otherCount > 0 ? `<div class="muted" style="margin-top:4px">Other remaining values: ${otherCount.toLocaleString()}</div>` : "");
+  }
+
+  // Relationships
+  $("corrMethod").addEventListener("change", () => { S.relMethod = $("corrMethod").value; loadRelationships(); });
+
+  async function loadRelationships(extra = {}) {
+    const params = new URLSearchParams({ method: S.relMethod, ...extra });
+    const res = await fetch(`/api/relationships?${params}`);
+    S.relData = await res.json();
+    const d = S.relData;
+
+    $("relNotice").textContent = `${d.notice} Minimum valid pairs required: ${d.min_valid_pairs}.`;
+    $("relMeta").textContent = d.sampled
+      ? `Computed on deterministic sample of ${d.sampled_rows.toLocaleString()} of ${d.total_rows.toLocaleString()} rows.`
+      : `Computed on all ${d.total_rows.toLocaleString()} rows.`;
+
+    if (d.numeric_columns.length < 2) {
+      $("corrMatrixWrap").innerHTML = `<div class="muted" style="padding:12px">Need at least 2 valid numeric columns for a correlation matrix.</div>`;
+    } else {
+      const head = `<tr><th></th>${d.numeric_columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>`;
+      const rows = d.matrix.map((row, i) => `<tr><th>${esc(d.numeric_columns[i])}</th>${row.map((cell) => {
+        if (cell.r === null) return `<td class="muted" title="Insufficient pairs (${cell.n_pairs})">—</td>`;
+        const alpha = Math.min(0.65, Math.abs(cell.r) * 0.65);
+        const bg = cell.r >= 0 ? `rgba(37, 99, 235, ${alpha.toFixed(2)})` : `rgba(220, 38, 38, ${alpha.toFixed(2)})`;
+        const showText = d.numeric_columns.length <= 12 ? cell.r.toFixed(2) : "";
+        return `<td class="corr-cell" style="background:${bg}" tabindex="0" data-sx="${esc(cell.x)}" data-sy="${esc(cell.y)}" title="${esc(cell.x)} vs ${esc(cell.y)}: r=${cell.r} (n=${cell.n_pairs.toLocaleString()})">${showText}</td>`;
+      }).join("")}</tr>`).join("");
+      $("corrMatrixWrap").innerHTML = `<table class="corr-table"><thead>${head}</thead><tbody>${rows}</tbody></table>`;
+      $("corrMatrixWrap").querySelectorAll(".corr-cell").forEach((td) => {
+        const openScatter = () => loadScatter(td.dataset.sx, td.dataset.sy);
+        td.addEventListener("click", openScatter);
+        td.addEventListener("keydown", (e) => { if (e.key === "Enter") openScatter(); });
+      });
+    }
+
+    $("excludedNumNote").textContent = d.excluded_numeric.length
+      ? "Excluded numeric columns: " + d.excluded_numeric.map((e) => `${e.name} (${e.reason})`).join("; ")
+      : "";
+
+    // Numeric vs Categorical
+    if (d.numeric_columns.length && d.categorical_columns.length) {
+      const curN = d.num_vs_cat?.num_col || d.numeric_columns[0];
+      const curC = d.num_vs_cat?.cat_col || d.categorical_columns[0];
+      $("numCatControls").innerHTML = `
+        <select id="ncNumSel" aria-label="Numeric column">${d.numeric_columns.map((c) => `<option ${c === curN ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <select id="ncCatSel" aria-label="Categorical column">${d.categorical_columns.map((c) => `<option ${c === curC ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`;
+      $("ncNumSel").onchange = $("ncCatSel").onchange = () => loadRelationships({ num_col: $("ncNumSel").value, cat_col: $("ncCatSel").value });
+
+      const gRows = (d.num_vs_cat?.groups || []).map((g) =>
+        `<tr><td>${esc(g.category)}</td><td>${g.count}</td><td>${fmtNum(g.min)}</td><td>${fmtNum(g.median)}</td><td>${fmtNum(g.mean)}</td><td>${fmtNum(g.max)}</td></tr>`
+      ).join("");
+      $("numCatContent").innerHTML = gRows
+        ? `<div class="table-wrap"><table><thead><tr><th>Category</th><th>Count</th><th>Min</th><th>Median</th><th>Mean</th><th>Max</th></tr></thead><tbody>${gRows}</tbody></table></div>`
+        : `<div class="muted">No overlapping valid values.</div>`;
+    } else {
+      $("numCatControls").innerHTML = "";
+      $("numCatContent").innerHTML = `<div class="muted">Requires at least one numeric and one categorical/boolean column.</div>`;
+    }
+
+    // Categorical pair
+    if (d.low_card_categorical_columns.length >= 2 && d.cat_pair) {
+      const cp = d.cat_pair;
+      $("catPairControls").innerHTML = `
+        <select id="cpASel" aria-label="Row category">${d.low_card_categorical_columns.map((c) => `<option ${c === cp.cat_a ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+        <select id="cpBSel" aria-label="Column category">${d.low_card_categorical_columns.map((c) => `<option ${c === cp.cat_b ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`;
+      $("cpASel").onchange = $("cpBSel").onchange = () => loadRelationships({ cat_a: $("cpASel").value, cat_b: $("cpBSel").value });
+      const h = `<tr><th>${esc(cp.cat_a)} \\ ${esc(cp.cat_b)}</th>${cp.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>`;
+      const b = cp.rows.map((r, i) => `<tr><th>${esc(r)}</th>${cp.counts[i].map((v) => `<td>${v}</td>`).join("")}</tr>`).join("");
+      $("catPairContent").innerHTML = `<div class="table-wrap"><table><thead>${h}</thead><tbody>${b}</tbody></table></div>`;
+    } else {
+      $("catPairControls").innerHTML = "";
+      $("catPairContent").innerHTML = `<div class="muted">Requires at least two low-cardinality categorical/boolean columns (2–12 distinct values).</div>`;
+    }
+  }
+
+  async function loadScatter(x, y) {
+    const res = await fetch(`/api/scatter?x=${encodeURIComponent(x)}&y=${encodeURIComponent(y)}`);
+    const d = await res.json();
+    $("scatterPanel").classList.remove("hidden");
+    $("scatterTitle").textContent = `${d.x_col} vs ${d.y_col}`;
+    $("scatterMeta").textContent = d.sampled
+      ? `Showing ${d.plotted_points.toLocaleString()} sampled points of ${d.valid_pairs.toLocaleString()} valid pairs`
+      : `${d.valid_pairs.toLocaleString()} valid pairs`;
+    if (!d.points.length) {
+      $("scatterChart").innerHTML = `<div class="muted">No valid finite pairs to plot.</div>`;
+      return;
+    }
+    const xs = d.points.map((p) => p[0]), ys = d.points.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const dx = x1 - x0 || 1, dy = y1 - y0 || 1;
+    const w = 680, h = 260, pad = 44;
+    const dots = d.points.map(([vx, vy, row]) => {
+      const px = pad + ((vx - x0) / dx) * (w - pad - 16);
+      const py = 12 + (1 - (vy - y0) / dy) * (h - pad - 12);
+      return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="var(--accent)" fill-opacity="0.65"><title>Row ${row}: (${fmtNum(vx)}, ${fmtNum(vy)})</title></circle>`;
+    }).join("");
+    $("scatterChart").innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:720px" role="img" aria-label="Scatter plot ${esc(d.x_col)} vs ${esc(d.y_col)}">
+      <line x1="${pad}" y1="12" x2="${pad}" y2="${h - pad + 12}" stroke="var(--border)"/>
+      <line x1="${pad}" y1="${h - pad + 12}" x2="${w - 16}" y2="${h - pad + 12}" stroke="var(--border)"/>
+      <text x="${pad}" y="${h - 8}" font-size="11" fill="var(--muted)">${fmtNum(x0)}</text>
+      <text x="${w - 16}" y="${h - 8}" text-anchor="end" font-size="11" fill="var(--muted)">${fmtNum(x1)}</text>
+      <text x="${pad - 6}" y="20" text-anchor="end" font-size="11" fill="var(--muted)">${fmtNum(y1)}</text>
+      <text x="${pad - 6}" y="${h - pad + 12}" text-anchor="end" font-size="11" fill="var(--muted)">${fmtNum(y0)}</text>
+      ${dots}
+    </svg>`;
+  }
+
+  // Interactive Data Preview with paging, per-column filters, resizing, and virtualized viewport rows
+  $("pageSizeSel").addEventListener("change", () => { S.preview.pageSize = Number($("pageSizeSel").value); S.preview.page = 1; loadPreview(); });
+  $("prevPageBtn").addEventListener("click", () => { if (S.preview.page > 1) { S.preview.page--; loadPreview(); } });
+  $("nextPageBtn").addEventListener("click", () => { if (S.preview.data && S.preview.page < S.preview.data.total_pages) { S.preview.page++; loadPreview(); } });
+  $("clearFiltersBtn").addEventListener("click", () => { S.preview.filters = []; S.preview.special = null; S.preview.page = 1; updateContextBar(); loadPreview(); });
+
+  $("colVisBtn").addEventListener("click", () => {
+    const menu = $("colVisMenu");
+    menu.classList.toggle("hidden");
+    if (!menu.classList.contains("hidden") && S.profile) {
+      menu.innerHTML = `<div class="popover-row" style="max-height:280px;overflow-y:auto">` +
+        S.profile.columns.map((c) => `
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+            <input type="checkbox" data-vis-col="${esc(c.name)}" ${S.preview.visibleCols.includes(c.name) ? "checked" : ""}>
+            ${esc(c.name)}
+          </label>`).join("") + `</div>`;
+      menu.querySelectorAll("[data-vis-col]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const checked = [...menu.querySelectorAll("[data-vis-col]:checked")].map((x) => x.dataset.visCol);
+          if (checked.length > 0) { S.preview.visibleCols = checked; loadPreview(); }
+        });
+      });
+    }
+  });
+
+  async function loadPreview() {
+    const p = S.preview;
+    const qs = new URLSearchParams({
+      page: String(p.page),
+      page_size: String(p.pageSize),
+      sort_col: p.sortCol || "",
+      sort_dir: p.sortDir,
+      filters: JSON.stringify(p.filters),
+      special: JSON.stringify(p.special),
+      cols: JSON.stringify(p.visibleCols),
+    });
+    const res = await fetch(`/api/preview?${qs}`);
+    p.data = await res.json();
+    renderPreviewHeader();
+    renderVirtualRows();
+    $("previewCountLabel").textContent = p.data.filtered_rows === p.data.total_rows
+      ? `${p.data.total_rows.toLocaleString()} rows`
+      : `${p.data.filtered_rows.toLocaleString()} of ${p.data.total_rows.toLocaleString()} rows`;
+    $("pageLabel").textContent = `Page ${p.data.page} of ${p.data.total_pages}`;
+    $("prevPageBtn").disabled = p.data.page <= 1;
+    $("nextPageBtn").disabled = p.data.page >= p.data.total_pages;
+  }
+
+  function setColumnFilter(col, nextFilter) {
+    S.preview.filters = S.preview.filters.filter((f) => f.column !== col);
+    if (nextFilter) S.preview.filters.push(nextFilter);
+    S.preview.page = 1;
+    updateContextBar();
+    loadPreview();
+  }
+
+  function renderPreviewHeader() {
+    const cols = S.preview.data.columns;
+    const colMetaMap = Object.fromEntries(S.profile.columns.map((c) => [c.name, c]));
+
+    const headerCells = cols.map((c) => {
+      const w = S.preview.colWidths[c] || 150;
+      const arrow = S.preview.sortCol === c ? (S.preview.sortDir === "asc" ? " ▲" : " ▼") : "";
+      return `<th style="width:${w}px;position:relative">
+        <button type="button" class="sort-btn" data-psort="${esc(c)}">${esc(c)}${arrow}</button>
+        <div class="resizer" data-resize="${esc(c)}" aria-hidden="true"></div>
+      </th>`;
+    }).join("");
+
+    const filterCells = cols.map((c) => {
+      const meta = colMetaMap[c];
+      const active = S.preview.filters.find((f) => f.column === c);
+      if (meta && (meta.inferred_type === "integer" || meta.inferred_type === "decimal" || meta.inferred_type === "date/time")) {
+        const isDt = meta.inferred_type === "date/time";
+        return `<th><div style="display:flex;gap:3px">
+          <input data-fmin="${esc(c)}" placeholder="${isDt ? "from" : "min"}" value="${esc(active?.min ?? "")}" style="width:50%;font-size:12px;padding:2px 4px" aria-label="Min ${esc(c)}">
+          <input data-fmax="${esc(c)}" placeholder="${isDt ? "to" : "max"}" value="${esc(active?.max ?? "")}" style="width:50%;font-size:12px;padding:2px 4px" aria-label="Max ${esc(c)}">
+        </div></th>`;
+      }
+      if (meta && (meta.inferred_type === "category" || meta.inferred_type === "boolean")) {
+        const opts = meta.frequent_values.map((fv) => {
+          const valStr = fv.value === null ? "" : String(fv.value);
+          return `<option value="${esc(valStr)}" ${active?.op === "eq" && String(active.value) === valStr ? "selected" : ""}>${esc(fv.label)} (${fv.count})</option>`;
+        }).join("");
+        return `<th><select data-fcat="${esc(c)}" style="width:100%;font-size:12px;padding:2px 4px" aria-label="Filter ${esc(c)}">
+          <option value="">All</option>
+          <option value="__NULL__" ${active?.op === "is_null" ? "selected" : ""}>[NULL]</option>
+          ${opts}
+        </select></th>`;
+      }
+      return `<th><input data-ftext="${esc(c)}" placeholder="contains…" value="${esc(active?.op === "contains" ? active.value : "")}" style="width:100%;font-size:12px;padding:2px 6px" aria-label="Filter ${esc(c)}"></th>`;
+    }).join("");
+
+    $("previewHead").innerHTML = `
+      <tr><th class="rownum">#</th>${headerCells}</tr>
+      <tr class="filter-row"><th class="rownum"></th>${filterCells}</tr>`;
+
+    $("previewHead").querySelectorAll("[data-psort]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const c = b.dataset.psort;
+        if (S.preview.sortCol === c) S.preview.sortDir = S.preview.sortDir === "asc" ? "desc" : "asc";
+        else { S.preview.sortCol = c; S.preview.sortDir = "asc"; }
+        loadPreview();
+      });
+    });
+
+    $("previewHead").querySelectorAll("[data-ftext]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const v = inp.value.trim();
+        setColumnFilter(inp.dataset.ftext, v ? { column: inp.dataset.ftext, op: "contains", value: v } : null);
+      });
+    });
+
+    $("previewHead").querySelectorAll("[data-fcat]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const c = sel.dataset.fcat, v = sel.value;
+        if (!v) setColumnFilter(c, null);
+        else if (v === "__NULL__") setColumnFilter(c, { column: c, op: "is_null" });
+        else setColumnFilter(c, { column: c, op: "eq", value: v });
+      });
+    });
+
+    $("previewHead").querySelectorAll("[data-fmin], [data-fmax]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const c = inp.dataset.fmin || inp.dataset.fmax;
+        const minV = $("previewHead").querySelector(`[data-fmin="${CSS.escape(c)}"]`)?.value.trim();
+        const maxV = $("previewHead").querySelector(`[data-fmax="${CSS.escape(c)}"]`)?.value.trim();
+        setColumnFilter(c, (minV || maxV) ? { column: c, op: "range", min: minV, max: maxV } : null);
+      });
+    });
+
+    // Column resizing
+    $("previewHead").querySelectorAll("[data-resize]").forEach((handle) => {
+      handle.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+        const col = handle.dataset.resize;
+        const th = handle.parentElement;
+        const startX = e.clientX, startW = th.offsetWidth;
+        const onMove = (ev) => {
+          const nw = Math.max(70, startW + (ev.clientX - startX));
+          S.preview.colWidths[col] = nw;
+          th.style.width = `${nw}px`;
+        };
+        const onUp = () => {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+        };
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    });
+  }
+
+  // Virtualize rows inside the scroll container so only visible rows exist in the DOM
+  const ROW_H = 34;
+  $("previewScroll").addEventListener("scroll", () => { if (S.preview.data) renderVirtualRows(); });
+
+  function renderVirtualRows() {
+    const rows = S.preview.data?.rows || [];
+    const cols = S.preview.data?.columns || [];
+    const body = $("previewBody");
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="${cols.length + 1}" class="muted" style="text-align:center;padding:24px">No rows match the active filters.</td></tr>`;
+      return;
+    }
+    const scroller = $("previewScroll");
+    const headerOffset = 68;
+    const scrollTop = Math.max(0, scroller.scrollTop - headerOffset);
+    const viewH = scroller.clientHeight || 500;
+    const startIdx = Math.max(0, Math.floor(scrollTop / ROW_H) - 4);
+    const endIdx = Math.min(rows.length, Math.ceil((scrollTop + viewH) / ROW_H) + 6);
+    const topPad = startIdx * ROW_H;
+    const botPad = Math.max(0, (rows.length - endIdx) * ROW_H);
+
+    const sliceHtml = rows.slice(startIdx, endIdx).map((r) => {
+      const cells = r.cells.map((cell, ci) => {
+        const inner = cell.kind === "null" ? `<span class="cell-null">NULL</span>`
+          : cell.kind === "blank" ? `<span class="cell-blank">${esc(cell.display)}</span>`
+          : cell.kind === "invalid" ? `<span class="cell-invalid">${esc(cell.display)}</span>`
+          : esc(cell.display);
+        return `<td tabindex="0" data-full="${esc(cell.full)}" data-col="${esc(cols[ci])}" title="${esc(cell.full)}">${inner}</td>`;
+      }).join("");
+      return `<tr><td class="rownum">${r.row_num}</td>${cells}</tr>`;
+    }).join("");
+
+    body.innerHTML =
+      (topPad > 0 ? `<tr aria-hidden="true"><td colspan="${cols.length + 1}" style="height:${topPad}px;padding:0;border:none"></td></tr>` : "") +
+      sliceHtml +
+      (botPad > 0 ? `<tr aria-hidden="true"><td colspan="${cols.length + 1}" style="height:${botPad}px;padding:0;border:none"></td></tr>` : "");
+
+    body.querySelectorAll("td[data-full]").forEach((td) => {
+      const show = () => { $("cellInspector").textContent = `${td.dataset.col}: ${td.dataset.full}`; };
+      td.addEventListener("focus", show);
+      td.addEventListener("mouseenter", show);
+      td.addEventListener("keydown", (e) => {
+        const tr = td.parentElement;
+        const ci = [...tr.children].indexOf(td);
+        if (e.key === "ArrowRight" && td.nextElementSibling) { e.preventDefault(); td.nextElementSibling.focus(); }
+        else if (e.key === "ArrowLeft" && td.previousElementSibling?.hasAttribute("data-full")) { e.preventDefault(); td.previousElementSibling.focus(); }
+        else if (e.key === "ArrowDown" && tr.nextElementSibling?.children[ci]?.hasAttribute("data-full")) { e.preventDefault(); tr.nextElementSibling.children[ci].focus(); }
+        else if (e.key === "ArrowUp" && tr.previousElementSibling?.children[ci]?.hasAttribute("data-full")) { e.preventDefault(); tr.previousElementSibling.children[ci].focus(); }
+      });
+    });
+  }
+
+  pollStatus();
+})();
+</script>
+</body>
+</html>
