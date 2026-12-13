@@ -6,62 +6,66 @@
 <title>Dataset Explorer</title>
 <style>
   :root, [data-theme="dark"] {
-    --bg: #0b0c10;
-    --surface: #12141a;
-    --surface-2: #171a22;
-    --surface-hover: #1c202a;
-    --border: #2a2f3d;
-    --border-soft: #212530;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #4f6ef7;
-    --accent-text: #ffffff;
-    --accent-soft: rgba(79, 110, 247, 0.16);
-    --c1: #22e6d6;
-    --c2: #c468ff;
-    --c3: #fb7185;
-    --c4: #60a5fa;
-    --c5: #facc15;
-    --c6: #34d399;
-    --danger: #fb7185;
-    --danger-bg: rgba(251, 113, 133, 0.14);
+    --bg: #08080a;
+    --surface: #121215;
+    --surface-2: #181715;
+    --surface-hover: #1e1c17;
+    --border: #2c281e;
+    --border-soft: #211f19;
+    --text: #f4f4f5;
+    --muted: #9ca3af;
+    --accent: #ebb334;
+    --accent-2: #c98318;
+    --accent-text: #0b0a07;
+    --accent-soft: rgba(235, 179, 52, 0.14);
+    --c1: #f5b83d;
+    --c2: #d98218;
+    --c3: #fde047;
+    --c4: #a16207;
+    --c5: #785118;
+    --c6: #ea580c;
+    --danger: #f87171;
+    --danger-bg: rgba(239, 68, 68, 0.15);
     --warn: #fbbf24;
-    --warn-bg: rgba(251, 191, 36, 0.14);
-    --ok: #22e6d6;
-    --ok-bg: rgba(34, 230, 214, 0.12);
-    --null-bg: #1e2330;
-    --null-fg: #cbd5e1;
-    --focus: #60a5fa;
-    --grid: #232836;
+    --warn-bg: rgba(245, 158, 11, 0.15);
+    --ok: #4ade80;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --null-bg: #201e19;
+    --null-fg: #d4d4d8;
+    --focus: #f5b83d;
+    --grid: #24211b;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   }
   [data-theme="light"] {
-    --bg: #f8fafc;
+    --bg: #f8f7f4;
     --surface: #ffffff;
-    --surface-2: #f1f5f9;
-    --surface-hover: #f8fafc;
-    --border: #cbd5e1;
-    --border-soft: #e2e8f0;
-    --text: #0f172a;
-    --muted: #475569;
-    --accent: #2563eb;
+    --surface-2: #f4f1ea;
+    --surface-hover: #efeae0;
+    --border: #d6cfc0;
+    --border-soft: #e7e2d8;
+    --text: #18181b;
+    --muted: #52525b;
+    --accent: #b45309;
+    --accent-2: #92400e;
     --accent-text: #ffffff;
-    --accent-soft: #eff6ff;
-    --c1: #0891b2;
-    --c2: #9333ea;
-    --c3: #e11d48;
-    --c4: #2563eb;
-    --c5: #d97706;
-    --c6: #059669;
+    --accent-soft: rgba(180, 83, 9, 0.12);
+    --c1: #d97706;
+    --c2: #b45309;
+    --c3: #f59e0b;
+    --c4: #78350f;
+    --c5: #92400e;
+    --c6: #ea580c;
     --danger: #b91c1c;
     --danger-bg: #fef2f2;
     --warn: #b45309;
     --warn-bg: #fffbeb;
-    --ok: #047857;
-    --ok-bg: #ecfdf5;
-    --null-bg: #e2e8f0;
-    --null-fg: #334155;
-    --focus: #2563eb;
-    --grid: #e2e8f0;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --null-bg: #e7e5e4;
+    --null-fg: #3f3f46;
+    --focus: #b45309;
+    --grid: #e7e2d8;
+    --shadow: 0 2px 8px rgba(24, 24, 27, 0.08);
   }
   * { box-sizing: border-box; }
   body {
@@ -69,8 +73,8 @@
     font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.45;
-    font-size: 13.5px;
+    line-height: 1.4;
+    font-size: 13px;
     -webkit-font-smoothing: antialiased;
   }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -79,14 +83,19 @@
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 5px;
-    padding: 5px 11px;
+    padding: 4px 10px;
     cursor: pointer;
     transition: border-color 0.12s ease, background 0.12s ease;
   }
   button:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-hover); }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
-  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-  button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+  button.primary {
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: var(--accent-text);
+    border-color: var(--accent-2);
+    font-weight: 600;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.07); }
   input, select {
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -94,64 +103,64 @@
     padding: 4px 8px;
   }
 
-  /* Top breadcrumb & toolbar */
+  /* Slim header bar */
   .topbar {
     position: sticky; top: 0; z-index: 30;
     background: var(--bg);
     border-bottom: 1px solid var(--border-soft);
-    padding: 9px 20px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .breadcrumb { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; }
-  .brand-mark {
+  .brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; flex-wrap: wrap; }
+  .gold-badge {
+    width: 34px; height: 34px; border-radius: 999px; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: 5px;
-    background: var(--accent-soft); color: var(--c1); font-weight: 700; font-size: 12px;
+    background: radial-gradient(circle, rgba(235, 179, 52, 0.22) 0%, rgba(235, 179, 52, 0.05) 70%);
+    border: 1px solid rgba(235, 179, 52, 0.35);
+    color: var(--c1);
   }
-  .crumb-sep { color: var(--muted); }
+  .gold-badge.sm { width: 24px; height: 24px; }
   .dataset-name {
-    font-weight: 600; color: var(--text);
-    max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-weight: 600; font-size: 14.5px; color: var(--text);
+    max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+  .quick-search { width: 190px; font-size: 12.5px; padding: 4px 9px; }
 
-  /* Sub-header: variable pills + view tabs (SigNoz/Grafana style) */
   .subbar {
     background: var(--bg);
     border-bottom: 1px solid var(--border-soft);
-    padding: 10px 20px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 7px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .var-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .var-chip {
-    display: inline-flex; align-items: stretch;
-    border: 1px solid var(--border); border-radius: 5px; overflow: hidden;
-    background: var(--surface); font-size: 12px;
+  .meta-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .meta-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 4px; font-size: 11.5px;
+    background: var(--surface); border: 1px solid var(--border-soft); color: var(--muted);
   }
-  .var-k {
-    padding: 4px 8px; background: var(--surface-2); color: var(--muted);
-    border-right: 1px solid var(--border-soft); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-  .var-v { padding: 4px 9px; color: var(--text); font-weight: 600; }
-  .var-v select { border: none; background: transparent; padding: 0; font-weight: 600; }
+  .meta-chip strong { color: var(--text); font-weight: 600; }
+  .meta-chip select { border: none; background: transparent; padding: 0; font-weight: 600; color: var(--c1); }
 
   .tabs {
-    display: inline-flex; gap: 2px; background: var(--surface);
-    border: 1px solid var(--border-soft); border-radius: 6px; padding: 3px;
+    display: inline-flex; gap: 3px; background: var(--surface);
+    border: 1px solid var(--border-soft); border-radius: 6px; padding: 2px;
   }
   .tab {
-    background: transparent; border: none; border-radius: 4px;
-    padding: 5px 12px; font-weight: 600; font-size: 12.5px; color: var(--muted);
+    background: transparent; border: 1px solid transparent; border-radius: 4px;
+    padding: 4px 11px; font-weight: 600; font-size: 12px; color: var(--muted);
   }
   .tab:hover { color: var(--text); background: var(--surface-2); }
-  .tab[aria-selected="true"] { background: var(--surface-hover); color: var(--c1); border: 1px solid var(--border); }
+  .tab[aria-selected="true"] {
+    background: var(--accent-soft); color: var(--c1); border-color: rgba(235, 179, 52, 0.35);
+  }
 
   .pill {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600;
+    padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600;
     background: var(--surface-2); border: 1px solid var(--border-soft); color: var(--muted);
   }
-  .pill.accent { background: var(--accent-soft); color: var(--c4); border-color: transparent; }
+  .pill.accent { background: var(--accent-soft); color: var(--c1); border-color: transparent; }
   .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
   .pill.danger { background: var(--danger-bg); color: var(--danger); border-color: transparent; }
   .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
@@ -159,58 +168,80 @@
   .context-bar {
     background: var(--surface);
     border-bottom: 1px solid var(--border-soft);
-    padding: 7px 20px;
+    padding: 6px 18px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .hidden { display: none !important; }
 
-  main { max-width: 1440px; margin: 0 auto; padding: 14px 20px 36px; }
+  main { max-width: 1480px; margin: 0 auto; padding: 12px 18px 32px; }
   .panel {
     background: var(--surface); border: 1px solid var(--border-soft);
-    border-radius: 6px; padding: 14px 16px; margin-bottom: 12px;
+    border-radius: 6px; padding: 12px 14px; margin-bottom: 10px;
+    box-shadow: var(--shadow);
   }
   .panel-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
   }
-  .panel h2 { margin: 0 0 10px; font-size: 0.92rem; font-weight: 600; color: var(--text); }
+  .panel h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text); }
   .panel-head h2 { margin: 0; }
-  .panel h3 { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-  .muted { color: var(--muted); font-size: 12px; }
+  .panel h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .muted { color: var(--muted); font-size: 11.5px; }
+  .link-btn {
+    background: transparent; border: none; padding: 0; font-size: 11.5px;
+    color: var(--c1); font-weight: 600;
+  }
+  .link-btn:hover:not(:disabled) { background: transparent; text-decoration: underline; }
 
-  /* Bento KPI Cards (clean centered oversized numeric readouts) */
-  .cards { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
-  @media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 540px) { .cards { grid-template-columns: 1fr; } }
+  /* Row 1: Compact summary cards matching reference icon-left + metric-right layout */
+  .cards { display: grid; grid-template-columns: repeat(5, minmax(175px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 1150px) { .cards { grid-template-columns: repeat(3, minmax(170px, 1fr)); } }
+  @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, minmax(150px, 1fr)); } }
+  @media (max-width: 480px) { .cards { grid-template-columns: 1fr; } }
   .card {
     background: var(--surface); border: 1px solid var(--border-soft);
-    border-radius: 6px; padding: 12px 16px 16px;
-    display: flex; flex-direction: column; justify-content: space-between; min-height: 128px;
+    border-radius: 6px; padding: 11px 13px; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 11px;
   }
-  .card-k { font-size: 12.5px; color: var(--text); font-weight: 500; opacity: 0.9; }
-  .card-v {
-    font-size: 2.15rem; font-weight: 500; letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums; text-align: center; margin: 12px 0 8px;
+  .card-body { min-width: 0; flex: 1; }
+  .card-k { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .card-val-row { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+  .card-v { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .card-tag { font-size: 11px; color: var(--c1); font-weight: 600; }
+  .card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Row 2: 4-column chart strip matching reference image */
+  .charts-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+  @media (max-width: 1240px) { .charts-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .charts-4 { grid-template-columns: 1fr; } }
+
+  /* Row 3+: lower detailed grids */
+  .detail-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 980px) { .detail-grid, .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Compact gold-bar ranked list (reference "Top Services" style) */
+  .rank-item { padding: 6px 0; border-bottom: 1px solid var(--border-soft); }
+  .rank-item:last-child { border-bottom: none; }
+  .rank-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .rank-name {
+    display: inline-flex; align-items: center; gap: 7px; min-width: 0;
+    background: transparent; border: none; padding: 0; text-align: left; font-weight: 500;
   }
-  .card-sub { text-align: center; font-size: 11.5px; color: var(--muted); }
+  .rank-name:hover { background: transparent; color: var(--c1); }
+  .rank-track { height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .rank-fill { height: 100%; background: linear-gradient(90deg, var(--c2), var(--c1)); border-radius: 999px; }
 
-  .bento-row { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; margin-bottom: 12px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 1000px) { .bento-row, .grid-2 { grid-template-columns: 1fr; } }
+  .donut-split { display: grid; grid-template-columns: 145px 1fr; align-items: center; gap: 10px; }
+  @media (max-width: 460px) { .donut-split { grid-template-columns: 1fr; } }
+  .donut-legend { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; }
+  .donut-leg-row { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
+  .donut-leg-row:hover .leg-title { color: var(--c1); }
+  .dot { width: 8px; height: 8px; border-radius: 999px; margin-top: 4px; flex-shrink: 0; }
 
-  .legend {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
-    margin-top: 8px; font-size: 11.5px; color: var(--muted);
-  }
-  .legend-item { display: inline-flex; align-items: center; gap: 6px; cursor: default; }
-  .legend-item.clickable { cursor: pointer; }
-  .legend-item.clickable:hover { color: var(--text); }
-  .swatch-sq { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
-  .swatch-ring { width: 9px; height: 9px; border-radius: 999px; border: 2px solid; display: inline-block; }
-
-  .table-wrap { overflow-x: auto; border: 1px solid var(--border-soft); border-radius: 6px; background: var(--surface); }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border-soft); border-radius: 5px; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 6px 9px; border-bottom: 1px solid var(--border-soft); text-align: left; }
   th { background: var(--surface-2); font-weight: 600; white-space: nowrap; color: var(--muted); }
   tr.clickable { cursor: pointer; }
   tr.clickable:hover td { background: var(--surface-hover); }
@@ -219,70 +250,70 @@
     display: inline-flex; align-items: center; gap: 4px;
   }
 
-  .stages { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-  .stage { padding: 5px 10px; border-radius: 5px; border: 1px solid var(--border-soft); font-size: 12.5px; }
-  .stage.active { border-color: var(--accent); background: var(--accent-soft); color: var(--c4); font-weight: 600; }
+  .stages { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .stage { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--border-soft); font-size: 12px; }
+  .stage.active { border-color: var(--accent); background: var(--accent-soft); color: var(--c1); font-weight: 600; }
   .stage.done { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
-  .progress-bar { height: 5px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .progress-bar { height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
   .progress-fill { height: 100%; width: 35%; background: var(--c1); animation: slide 1.3s infinite ease-in-out; }
   @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 
   .check-item {
-    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-    padding: 9px 0; border-bottom: 1px solid var(--border-soft);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding: 7px 0; border-bottom: 1px solid var(--border-soft);
   }
   .check-item:last-child { border-bottom: none; }
 
-  .bar-row { display: grid; grid-template-columns: 150px 1fr 125px; align-items: center; gap: 10px; margin: 6px 0; font-size: 12.5px; }
-  .bar-track { height: 12px; background: var(--surface-2); border-radius: 3px; overflow: hidden; border: 1px solid var(--border-soft); }
-  .bar-fill { height: 100%; background: var(--c1); }
-  .bar-fill.warn { background: var(--c3); background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,0.22) 4px, rgba(0,0,0,0.22) 8px); }
+  .bar-row { display: grid; grid-template-columns: 130px 1fr 112px; align-items: center; gap: 8px; margin: 5px 0; font-size: 12px; }
+  .bar-track { height: 10px; background: var(--surface-2); border-radius: 3px; overflow: hidden; border: 1px solid var(--border-soft); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--c2), var(--c1)); }
+  .bar-fill.warn { background: var(--c6); background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(0,0,0,0.22) 4px, rgba(0,0,0,0.22) 8px); }
 
-  .col-layout { display: grid; grid-template-columns: 270px 1fr; gap: 12px; }
+  .col-layout { display: grid; grid-template-columns: 260px 1fr; gap: 10px; }
   @media (max-width: 900px) { .col-layout { grid-template-columns: 1fr; } }
-  .col-list { max-height: 620px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 5px; }
+  .col-list { max-height: 600px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 5px; }
   .col-item {
     width: 100%; text-align: left; border: none; border-bottom: 1px solid var(--border-soft);
-    border-radius: 0; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-radius: 0; padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     background: var(--surface);
   }
   .col-item:hover { background: var(--surface-hover); }
   .col-item.active { background: var(--accent-soft); color: var(--c1); font-weight: 600; }
 
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
-  .stat-box { border: 1px solid var(--border-soft); border-radius: 5px; padding: 8px 10px; background: var(--surface-2); }
-  .stat-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-  .stat-box .v { font-size: 14px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin: 8px 0; }
+  .stat-box { border: 1px solid var(--border-soft); border-radius: 5px; padding: 7px 9px; background: var(--surface-2); }
+  .stat-box .k { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+  .stat-box .v { font-size: 13.5px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
   .popover {
     position: absolute; right: 0; top: calc(100% + 6px); z-index: 40;
     background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
-    padding: 12px; min-width: 245px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    padding: 11px; min-width: 240px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   }
   .popover-row { display: flex; flex-direction: column; gap: 6px; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .chip {
-    display: inline-flex; align-items: center; gap: 6px;
+    display: inline-flex; align-items: center; gap: 5px;
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px;
-    padding: 2px 9px; font-size: 12px;
+    padding: 2px 8px; font-size: 11.5px;
   }
   .chip button { border: none; background: transparent; padding: 0 2px; font-weight: 700; }
 
   /* Virtualized data preview table */
   .preview-scroll {
-    max-height: 540px; overflow: auto; border: 1px solid var(--border-soft); border-radius: 6px;
+    max-height: 540px; overflow: auto; border: 1px solid var(--border-soft); border-radius: 5px;
     background: var(--surface); position: relative;
   }
   .preview-table { table-layout: fixed; width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
   .preview-table thead th { position: sticky; top: 0; z-index: 5; border-right: 1px solid var(--border-soft); color: var(--text); }
-  .preview-table thead tr.filter-row th { top: 34px; z-index: 4; background: var(--surface); padding: 4px 6px; font-weight: 400; }
+  .preview-table thead tr.filter-row th { top: 32px; z-index: 4; background: var(--surface); padding: 4px 6px; font-weight: 400; }
   .preview-table td {
     height: 34px; max-height: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     border-right: 1px solid var(--border-soft); padding: 4px 8px;
   }
   .preview-table th.rownum, .preview-table td.rownum {
-    position: sticky; left: 0; z-index: 3; background: var(--surface-2); width: 64px; text-align: right; color: var(--muted);
+    position: sticky; left: 0; z-index: 3; background: var(--surface-2); width: 60px; text-align: right; color: var(--muted);
   }
   .preview-table thead th.rownum { z-index: 6; }
   .resizer {
@@ -295,30 +326,31 @@
   .cell-blank { background: var(--warn-bg); color: var(--warn); }
   .cell-invalid { background: var(--danger-bg); color: var(--danger); }
 
-  .corr-table td, .corr-table th { text-align: center; min-width: 68px; font-size: 12px; padding: 6px; }
+  .corr-table td, .corr-table th { text-align: center; min-width: 64px; font-size: 11.5px; padding: 5px; }
   .corr-cell { cursor: pointer; font-weight: 600; color: var(--text); }
-  .matrix-grid { display: inline-grid; gap: 2px; border: 1px solid var(--border-soft); padding: 6px; border-radius: 5px; background: var(--surface-2); }
-  .m-cell { width: 14px; height: 10px; border-radius: 1px; background: var(--ok-bg); border: 1px solid var(--border-soft); }
-  .m-cell.miss { background: var(--c3); border-color: var(--c3); }
-  .notice { padding: 9px 12px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border-soft); font-size: 12.5px; color: var(--muted); }
+  .matrix-grid { display: inline-grid; gap: 2px; border: 1px solid var(--border-soft); padding: 5px; border-radius: 5px; background: var(--surface-2); }
+  .m-cell { width: 13px; height: 9px; border-radius: 1px; background: var(--surface); border: 1px solid var(--border-soft); }
+  .m-cell.miss { background: var(--c1); border-color: var(--c1); }
+  .notice { padding: 8px 11px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border-soft); font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="breadcrumb">
-    <span class="brand-mark" aria-hidden="true">⊞</span>
-    <span class="muted">Dashboard</span>
-    <span class="crumb-sep">/</span>
+  <div class="brand-row">
+    <span class="gold-badge sm" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+    </span>
     <span id="datasetName" class="dataset-name" title="">Loading…</span>
     <span id="shapeBadge" class="pill">—</span>
     <span id="statusPill" class="pill accent">Opening file</span>
   </div>
   <div class="top-actions">
+    <input id="quickColSearch" class="quick-search" type="search" placeholder="Find column…" aria-label="Find column">
     <button id="themeToggle" type="button" aria-label="Toggle color theme">Light theme</button>
     <button id="exportBtn" type="button" class="primary" aria-haspopup="true" aria-expanded="false">+ Export Report ▾</button>
     <div id="exportMenu" class="popover hidden" role="dialog" aria-label="Export report options">
       <div class="popover-row">
-        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px">
           <input type="checkbox" id="includeRowsChk">
           Include sample raw rows (HTML/JSON)
         </label>
@@ -332,13 +364,13 @@
 </header>
 
 <div class="subbar">
-  <div id="varStrip" class="var-strip">
-    <span class="var-chip"><span class="var-k">$format</span><span id="varFormat" class="var-v">—</span></span>
-    <span class="var-chip"><span class="var-k">$file_size</span><span id="varSize" class="var-v">—</span></span>
-    <span class="var-chip"><span class="var-k">$memory</span><span id="varMem" class="var-v">—</span></span>
-    <span id="sheetSwitcherWrap" class="var-chip hidden">
-      <label for="sheetSelect" class="var-k">$sheet</label>
-      <span class="var-v"><select id="sheetSelect" aria-label="Select worksheet"></select></span>
+  <div class="meta-strip">
+    <span class="meta-chip">Format <strong id="varFormat">—</strong></span>
+    <span class="meta-chip">File <strong id="varSize">—</strong></span>
+    <span class="meta-chip">Memory <strong id="varMem">—</strong></span>
+    <span id="sheetSwitcherWrap" class="meta-chip hidden">
+      <label for="sheetSelect">Sheet</label>
+      <select id="sheetSelect" aria-label="Select worksheet"></select>
     </span>
   </div>
   <nav class="tabs" role="tablist" aria-label="Dashboard sections">
@@ -366,11 +398,11 @@
     <h2 style="color:var(--danger)">Could not load dataset</h2>
     <p id="errMessage" style="font-weight:600;margin:6px 0"></p>
     <p id="errHint" class="muted" style="margin:6px 0"></p>
-    <details id="errDetailWrap" class="hidden" style="margin:10px 0">
+    <details id="errDetailWrap" class="hidden" style="margin:8px 0">
       <summary style="cursor:pointer">Technical detail</summary>
-      <pre id="errDetail" style="white-space:pre-wrap;font-size:12px;background:var(--surface-2);padding:10px;border-radius:6px"></pre>
+      <pre id="errDetail" style="white-space:pre-wrap;font-size:12px;background:var(--surface-2);padding:10px;border-radius:5px"></pre>
     </details>
-    <div id="recoveryBox" class="panel" style="margin-top:12px;background:var(--surface-2)">
+    <div id="recoveryBox" class="panel" style="margin-top:10px;background:var(--surface-2)">
       <h3>Recovery options</h3>
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
         <label id="recDelimWrap" class="hidden">Delimiter<br><input id="recDelim" placeholder=", or \t or ;" style="width:90px"></label>
@@ -382,87 +414,103 @@
     </div>
   </section>
 
-  <div id="warningsBanner" class="notice hidden" style="margin-bottom:12px"></div>
+  <div id="warningsBanner" class="notice hidden" style="margin-bottom:10px"></div>
 
   <section id="view-overview" class="hidden">
     <div id="overviewCards" class="cards"></div>
 
-    <div class="bento-row">
+    <div class="charts-4">
       <div class="panel" style="margin-bottom:0">
         <div class="panel-head">
-          <h2>Column Completeness &amp; Distinctness Trend</h2>
+          <h2>Completeness Trend</h2>
           <span id="trendMeta" class="muted"></span>
         </div>
         <div id="trendChartWrap"></div>
       </div>
+
       <div class="panel" style="margin-bottom:0">
         <div class="panel-head">
-          <h2>Column Type Distribution</h2>
-          <span class="muted">Click slice to inspect</span>
+          <h2>Highest Cardinality / Missing</h2>
+          <button type="button" class="link-btn" id="jumpColumnsBtn">View all</button>
+        </div>
+        <div id="topColsListWrap"></div>
+      </div>
+
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head">
+          <h2>Column Type Mix</h2>
+          <span class="muted">By inferred type</span>
         </div>
         <div id="typeDonutWrap"></div>
       </div>
-    </div>
 
-    <div class="bento-row">
       <div class="panel" style="margin-bottom:0">
         <div class="panel-head">
-          <h2>Per-Column Cell Composition</h2>
-          <span class="muted">Click bar to open column</span>
+          <h2>Per-Column Fill %</h2>
+          <span class="muted">Click bar</span>
         </div>
         <div id="stackedBarWrap"></div>
       </div>
+    </div>
+
+    <div class="detail-grid">
       <div class="panel" style="margin-bottom:0">
         <div class="panel-head">
-          <h2>Dataset Cell Completeness</h2>
-          <span id="cellTotalLabel" class="muted"></span>
+          <h2>Column Inventory</h2>
+          <button type="button" class="link-btn" id="jumpPreviewBtn">Open Data Preview</button>
         </div>
-        <div id="cellDonutWrap"></div>
+        <div class="table-wrap">
+          <table id="inventoryTable">
+            <thead>
+              <tr>
+                <th><button class="sort-btn" data-inv-sort="name">Column</button></th>
+                <th><button class="sort-btn" data-inv-sort="inferred_type">Type</button></th>
+                <th><button class="sort-btn" data-inv-sort="non_null">Non-null</button></th>
+                <th><button class="sort-btn" data-inv-sort="missing_pct">Missing %</button></th>
+                <th><button class="sort-btn" data-inv-sort="distinct_count">Distinct</button></th>
+                <th>Distribution</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
-    </div>
 
-    <div class="grid-2" style="margin-bottom:12px">
       <div class="panel" style="margin-bottom:0">
-        <h2>Data-Quality Checks</h2>
-        <p class="muted" style="margin-top:-6px">Individual explainable checks; click to inspect affected rows or column details.</p>
+        <div class="panel-head">
+          <h2>Data-Quality Checks</h2>
+          <span id="qualityCountMeta" class="muted"></span>
+        </div>
         <div id="qualityList"></div>
       </div>
-      <div class="panel" style="margin-bottom:0">
-        <h2>Missing-Value Analysis</h2>
-        <p id="missingRuleNote" class="muted" style="margin-top:-6px"></p>
-        <div id="missingBars"></div>
-        <div id="missingMatrixWrap" style="margin-top:14px"></div>
-      </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-head">
-        <h2>Column Inventory</h2>
-        <span class="muted">Click any column row to open its full profile</span>
+    <div class="detail-grid">
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head">
+          <h2>Missing-Value Analysis</h2>
+          <span id="cellTotalLabel" class="muted"></span>
+        </div>
+        <p id="missingRuleNote" class="muted" style="margin:0 0 8px"></p>
+        <div id="missingBars"></div>
       </div>
-      <div class="table-wrap">
-        <table id="inventoryTable">
-          <thead>
-            <tr>
-              <th><button class="sort-btn" data-inv-sort="name">Column</button></th>
-              <th><button class="sort-btn" data-inv-sort="inferred_type">Type</button></th>
-              <th><button class="sort-btn" data-inv-sort="non_null">Non-null</button></th>
-              <th><button class="sort-btn" data-inv-sort="missing_pct">Missing %</button></th>
-              <th><button class="sort-btn" data-inv-sort="distinct_count">Distinct</button></th>
-              <th>Distribution</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+
+      <div class="panel" style="margin-bottom:0">
+        <div class="panel-head">
+          <h2>Cell Completeness &amp; Missingness Matrix</h2>
+          <span class="muted">Valid vs blank vs null</span>
+        </div>
+        <div id="cellSummaryRow" class="stats-grid" style="margin-top:0"></div>
+        <div id="missingMatrixWrap" style="margin-top:8px"></div>
       </div>
     </div>
   </section>
 
   <section id="view-columns" class="hidden">
     <div class="col-layout">
-      <aside class="panel" style="padding:12px">
+      <aside class="panel" style="padding:10px">
         <label for="colSearch" class="muted">Find column</label>
-        <input id="colSearch" type="search" placeholder="Filter column names…" style="width:100%;margin:6px 0 10px">
+        <input id="colSearch" type="search" placeholder="Filter column names…" style="width:100%;margin:5px 0 8px">
         <div id="colList" class="col-list" role="listbox" aria-label="Columns"></div>
       </aside>
       <div id="colDetail" class="panel"></div>
@@ -484,7 +532,7 @@
           </select>
         </div>
       </div>
-      <div class="notice" id="relNotice" style="margin-bottom:12px"></div>
+      <div class="notice" id="relNotice" style="margin-bottom:10px"></div>
       <div id="corrMatrixWrap" class="table-wrap"></div>
       <div id="excludedNumNote" class="muted" style="margin-top:8px"></div>
     </div>
@@ -513,7 +561,7 @@
 
   <section id="view-preview" class="hidden">
     <div class="panel" style="padding:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <strong id="previewCountLabel">0 rows</strong>
           <label class="muted">Page size:
@@ -533,8 +581,8 @@
           <button id="clearFiltersBtn" type="button">Clear filters</button>
         </div>
       </div>
-      <div id="previewFilterChips" class="chips" style="margin-bottom:8px"></div>
-      <div id="cellInspector" class="muted" style="margin-bottom:8px;min-height:18px" aria-live="polite">
+      <div id="previewFilterChips" class="chips" style="margin-bottom:6px"></div>
+      <div id="cellInspector" class="muted" style="margin-bottom:8px;min-height:16px" aria-live="polite">
         Focus or hover any cell to inspect its full value.
       </div>
       <div id="previewScroll" class="preview-scroll" tabindex="0" aria-label="Interactive data preview table">
@@ -550,6 +598,15 @@
 <script>
 (() => {
   const PALETTE = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)"];
+  const ICONS = {
+    rows: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>',
+    cols: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="4" height="18" rx="1"/><rect x="10" y="3" width="4" height="18" rx="1"/><rect x="16" y="3" width="4" height="18" rx="1"/></svg>',
+    miss: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".7" fill="currentColor"/></svg>',
+    dup: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+    mem: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>',
+    col: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+  };
+
   const S = {
     profile: null,
     tab: "overview",
@@ -573,12 +630,12 @@
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtNum = (v, d = 4) => (v === null || v === undefined || Number.isNaN(v)) ? "—" : Number(v).toLocaleString(undefined, { maximumFractionDigits: d });
-  const shortLabel = (v, n = 12) => {
+  const shortLabel = (v, n = 11) => {
     const s = String(v ?? "");
     return s.length <= n ? s : s.slice(0, n - 1) + "…";
   };
 
-  // Theme toggle (dark telemetry default matching reference dashboard, light optional)
+  // Theme toggle (near-black gold default matching design.png; light theme optional)
   const savedTheme = localStorage.getItem("dfv_theme") || "dark";
   document.documentElement.dataset.theme = savedTheme;
   $("themeToggle").textContent = savedTheme === "dark" ? "Light theme" : "Dark theme";
@@ -589,9 +646,20 @@
     $("themeToggle").textContent = next === "dark" ? "Light theme" : "Dark theme";
   });
 
-  // Tabs
-  document.querySelectorAll(".tab").forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  // Tabs & quick links
+  document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+  $("jumpColumnsBtn").addEventListener("click", () => switchTab("columns"));
+  $("jumpPreviewBtn").addEventListener("click", () => switchTab("preview"));
+  $("quickColSearch").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && S.profile) {
+      const q = $("quickColSearch").value.trim().toLowerCase();
+      const match = S.profile.columns.find((c) => c.name.toLowerCase().includes(q));
+      if (match) {
+        S.selectedCol = match.name;
+        $("colSearch").value = $("quickColSearch").value;
+        renderColumnExplorer(); updateContextBar(); switchTab("columns");
+      }
+    }
   });
 
   function switchTab(tab) {
@@ -728,7 +796,6 @@
     if (!S.selectedCol && S.profile.columns.length > 0) S.selectedCol = S.profile.columns[0].name;
     if (!S.preview.visibleCols) S.preview.visibleCols = S.profile.columns.map((c) => c.name);
 
-    // Excel sheet switcher
     if (src.available_sheets && src.available_sheets.length > 1) {
       $("sheetSwitcherWrap").classList.remove("hidden");
       $("sheetSelect").innerHTML = src.available_sheets.map((s) =>
@@ -798,78 +865,11 @@
     switchTab("preview");
   }
 
-  // SVG Donut chart matching reference dashboard style (thick ring, centered hero total, leader lines)
-  function renderDonutSvg(items, centerText, ariaLabel, clickableAttr = "") {
-    const clean = items.filter((it) => it.value > 0);
-    const total = clean.reduce((acc, it) => acc + it.value, 0);
-    const w = 400, h = 230, cx = 200, cy = 115, rOut = 72, rIn = 44;
-
-    let arcs = "";
-    let callouts = "";
-    if (total === 0) {
-      arcs = `<circle cx="${cx}" cy="${cy}" r="${(rOut + rIn) / 2}" fill="none" stroke="var(--border)" stroke-width="${rOut - rIn}"/>`;
-    } else if (clean.length === 1) {
-      const it = clean[0];
-      const attr = clickableAttr ? `data-donut-key="${esc(it.key || it.label)}" style="cursor:pointer"` : "";
-      arcs = `<circle cx="${cx}" cy="${cy}" r="${(rOut + rIn) / 2}" fill="none" stroke="${it.color}" stroke-width="${rOut - rIn}" ${attr}><title>${esc(it.label)}: ${it.value.toLocaleString()} (100%)</title></circle>`;
-      callouts = `<polyline points="${cx + rOut},${cy} ${cx + rOut + 14},${cy - 8} ${cx + rOut + 32},${cy - 8}" fill="none" stroke="var(--muted)" stroke-width="1"/>
-        <text x="${cx + rOut + 36}" y="${cy - 10}" font-size="11" fill="var(--text)">${esc(shortLabel(it.label, 14))}</text>
-        <text x="${cx + rOut + 36}" y="${cy + 3}" font-size="11" font-weight="600" fill="var(--text)">${it.value.toLocaleString()}</text>`;
-    } else {
-      let angle = -Math.PI / 2;
-      const calloutList = [];
-      clean.forEach((it) => {
-        const frac = it.value / total;
-        const sweep = frac * Math.PI * 2;
-        const a0 = angle, a1 = angle + sweep;
-        angle = a1;
-
-        const large = sweep > Math.PI ? 1 : 0;
-        const x0o = cx + rOut * Math.cos(a0), y0o = cy + rOut * Math.sin(a0);
-        const x1o = cx + rOut * Math.cos(a1), y1o = cy + rOut * Math.sin(a1);
-        const x1i = cx + rIn * Math.cos(a1), y1i = cy + rIn * Math.sin(a1);
-        const x0i = cx + rIn * Math.cos(a0), y0i = cy + rIn * Math.sin(a0);
-        const d = `M ${x0o.toFixed(2)} ${y0o.toFixed(2)} A ${rOut} ${rOut} 0 ${large} 1 ${x1o.toFixed(2)} ${y1o.toFixed(2)} L ${x1i.toFixed(2)} ${y1i.toFixed(2)} A ${rIn} ${rIn} 0 ${large} 0 ${x0i.toFixed(2)} ${y0i.toFixed(2)} Z`;
-        const attr = clickableAttr ? `data-donut-key="${esc(it.key || it.label)}" style="cursor:pointer"` : "";
-        const pct = (frac * 100).toFixed(1);
-        arcs += `<path d="${d}" fill="${it.color}" stroke="var(--surface)" stroke-width="1.5" ${attr}><title>${esc(it.label)}: ${it.value.toLocaleString()} (${pct}%)</title></path>`;
-
-        if (frac >= 0.04) {
-          const mid = (a0 + a1) / 2;
-          const cos = Math.cos(mid), sin = Math.sin(mid);
-          const sx = cx + rOut * cos, sy = cy + rOut * sin;
-          const ex = cx + (rOut + 14) * cos, ey = cy + (rOut + 14) * sin;
-          const right = cos >= 0;
-          const tx = ex + (right ? 16 : -16);
-          calloutList.push({ sx, sy, ex, ey, tx, right, label: shortLabel(it.label, 14), val: it.value.toLocaleString() });
-        }
-      });
-      callouts = calloutList.slice(0, 6).map((c) => {
-        const anchor = c.right ? "start" : "end";
-        const lx = c.tx + (c.right ? 4 : -4);
-        return `<polyline points="${c.sx.toFixed(1)},${c.sy.toFixed(1)} ${c.ex.toFixed(1)},${c.ey.toFixed(1)} ${c.tx.toFixed(1)},${c.ey.toFixed(1)}" fill="none" stroke="var(--muted)" stroke-width="1"/>
-          <text x="${lx.toFixed(1)}" y="${(c.ey - 2).toFixed(1)}" text-anchor="${anchor}" font-size="10.5" fill="var(--muted)">${esc(c.label)}</text>
-          <text x="${lx.toFixed(1)}" y="${(c.ey + 11).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="var(--text)">${c.val}</text>`;
-      }).join("");
-    }
-
-    const legend = `<div class="legend">${clean.map((it) =>
-      `<span class="legend-item ${clickableAttr ? "clickable" : ""}" ${clickableAttr ? `data-donut-key="${esc(it.key || it.label)}"` : ""}>
-        <span class="swatch-sq" style="background:${it.color}"></span>${esc(it.label)} (${it.value.toLocaleString()})
-      </span>`).join("")}</div>`;
-
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:225px" role="img" aria-label="${esc(ariaLabel)}">
-      ${arcs}
-      ${callouts}
-      <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-size="28" font-weight="600" fill="var(--text)">${esc(centerText)}</text>
-    </svg>${legend}`;
-  }
-
-  // Multi-series trend chart across columns (modeled after Token Usage line chart)
-  function renderColumnTrendSvg(columns) {
-    const cols = columns.slice(0, 30);
+  // Gold gradient area+line chart (adapted from reference "Revenue Overview")
+  function renderGoldAreaChartSvg(columns) {
+    const cols = columns.slice(0, 18);
     if (!cols.length) return `<div class="muted">No columns.</div>`;
-    const w = 680, h = 210, padL = 40, padR = 16, padT = 14, padB = 34;
+    const w = 340, h = 175, padL = 34, padR = 12, padT = 16, padB = 26;
     const cw = w - padL - padR, ch = h - padT - padB;
     const xAt = (i) => cols.length === 1 ? padL + cw / 2 : padL + (i / (cols.length - 1)) * cw;
     const yAt = (pct) => padT + (1 - Math.max(0, Math.min(100, pct)) / 100) * ch;
@@ -877,120 +877,188 @@
     const grid = [0, 25, 50, 75, 100].map((v) => {
       const y = yAt(v).toFixed(1);
       return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>
-        <text x="${padL - 6}" y="${Number(y) + 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${v}%</text>`;
+        <text x="${padL - 5}" y="${Number(y) + 3.5}" text-anchor="end" font-size="9.5" fill="var(--muted)">${v}%</text>`;
     }).join("");
 
-    const makeSeries = (fn, color, name) => {
-      const pts = cols.map((c, i) => [xAt(i), yAt(fn(c)), c, fn(c)]);
-      const d = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-      const dots = pts.map(([x, y, c, val]) =>
-        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${color}" data-trend-col="${esc(c.name)}" style="cursor:pointer"><title>${esc(c.name)} — ${name}: ${val.toFixed(1)}%</title></circle>`
-      ).join("");
-      return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>${dots}`;
-    };
+    const pts = cols.map((c, i) => [xAt(i), yAt(100 - c.missing_pct), c, 100 - c.missing_pct]);
+    const lineD = pts.map(([x, y], i) => `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+    const areaD = `${lineD} L ${pts[pts.length - 1][0].toFixed(1)} ${(padT + ch).toFixed(1)} L ${pts[0][0].toFixed(1)} ${(padT + ch).toFixed(1)} Z`;
 
-    const step = Math.max(1, Math.ceil(cols.length / 8));
-    const xLabels = cols.map((c, i) => (i % step === 0 || i === cols.length - 1)
-      ? `<text x="${xAt(i).toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${esc(shortLabel(c.name, 10))}</text>`
-      : ""
+    const dPts = cols.map((c, i) => `${i === 0 ? "M" : "L"} ${xAt(i).toFixed(1)} ${yAt(c.distinct_pct).toFixed(1)}`).join(" ");
+
+    const dots = pts.map(([x, y, c, val]) =>
+      `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="var(--c1)" stroke="var(--surface)" stroke-width="1.2" data-trend-col="${esc(c.name)}" style="cursor:pointer"><title>${esc(c.name)} — Non-null: ${val.toFixed(1)}%, Distinct: ${c.distinct_pct}%</title></circle>`
     ).join("");
 
-    const nonNullPct = (c) => (100 - c.missing_pct);
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:225px" role="img" aria-label="Column completeness and distinctness trend">
+    const step = Math.max(1, Math.ceil(cols.length / 5));
+    const xLbls = cols.map((c, i) => (i % step === 0 || i === cols.length - 1)
+      ? `<text x="${xAt(i).toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="9" fill="var(--muted)">${esc(shortLabel(c.name, 7))}</text>` : ""
+    ).join("");
+
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Column completeness and distinctness trend">
+      <defs>
+        <linearGradient id="goldAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--c1)" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="var(--c1)" stop-opacity="0.01"/>
+        </linearGradient>
+      </defs>
       ${grid}
-      ${makeSeries(nonNullPct, "var(--c1)", "Non-null %")}
-      ${makeSeries((c) => c.distinct_pct, "var(--c2)", "Distinct %")}
-      ${makeSeries((c) => c.missing_pct, "var(--c3)", "Missing %")}
-      ${xLabels}
+      <path d="${areaD}" fill="url(#goldAreaGrad)"/>
+      <path d="${dPts}" fill="none" stroke="var(--c4)" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <path d="${lineD}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round"/>
+      ${dots}${xLbls}
     </svg>
-    <div class="legend">
-      <span class="legend-item"><span class="swatch-ring" style="border-color:var(--c1)"></span>Non-null %</span>
-      <span class="legend-item"><span class="swatch-ring" style="border-color:var(--c2)"></span>Distinct %</span>
-      <span class="legend-item"><span class="swatch-ring" style="border-color:var(--c3)"></span>Missing %</span>
+    <div class="muted" style="display:flex;justify-content:space-between;margin-top:2px">
+      <span><span style="color:var(--c1)">●</span> Non-null %</span>
+      <span><span style="color:var(--c4)">---</span> Distinct %</span>
     </div>`;
   }
 
-  // Stacked vertical bar chart per column (modeled after Number of Requests chart)
-  function renderStackedColumnsSvg(columns) {
-    const cols = columns.slice(0, 28);
+  // Gold Donut Chart with right-side legend (adapted from reference "Revenue by Service")
+  function renderGoldDonut(items, centerValue, centerSub, ariaLabel) {
+    const clean = items.filter((it) => it.value > 0);
+    const total = clean.reduce((a, it) => a + it.value, 0);
+    const sz = 140, cx = 70, cy = 70, rOut = 60, rIn = 40;
+    let arcs = "";
+
+    if (total === 0) {
+      arcs = `<circle cx="${cx}" cy="${cy}" r="${(rOut + rIn) / 2}" fill="none" stroke="var(--border)" stroke-width="${rOut - rIn}"/>`;
+    } else if (clean.length === 1) {
+      const it = clean[0];
+      arcs = `<circle cx="${cx}" cy="${cy}" r="${(rOut + rIn) / 2}" fill="none" stroke="${it.color}" stroke-width="${rOut - rIn}" data-donut-key="${esc(it.label)}" style="cursor:pointer"><title>${esc(it.label)}: ${it.value}</title></circle>`;
+    } else {
+      let a = -Math.PI / 2;
+      clean.forEach((it) => {
+        const sweep = (it.value / total) * Math.PI * 2;
+        const a0 = a, a1 = a + sweep; a = a1;
+        const large = sweep > Math.PI ? 1 : 0;
+        const x0o = cx + rOut * Math.cos(a0), y0o = cy + rOut * Math.sin(a0);
+        const x1o = cx + rOut * Math.cos(a1), y1o = cy + rOut * Math.sin(a1);
+        const x1i = cx + rIn * Math.cos(a1), y1i = cy + rIn * Math.sin(a1);
+        const x0i = cx + rIn * Math.cos(a0), y0i = cy + rIn * Math.sin(a0);
+        const d = `M ${x0o.toFixed(2)} ${y0o.toFixed(2)} A ${rOut} ${rOut} 0 ${large} 1 ${x1o.toFixed(2)} ${y1o.toFixed(2)} L ${x1i.toFixed(2)} ${y1i.toFixed(2)} A ${rIn} ${rIn} 0 ${large} 0 ${x0i.toFixed(2)} ${y0i.toFixed(2)} Z`;
+        arcs += `<path d="${d}" fill="${it.color}" stroke="var(--surface)" stroke-width="1.8" data-donut-key="${esc(it.label)}" style="cursor:pointer"><title>${esc(it.label)}: ${it.value} (${(100 * it.value / total).toFixed(1)}%)</title></path>`;
+      });
+    }
+
+    const legend = clean.map((it) => {
+      const pct = total ? ((100 * it.value) / total).toFixed(1) : "0.0";
+      return `<div class="donut-leg-row" data-donut-key="${esc(it.label)}">
+        <span class="dot" style="background:${it.color}"></span>
+        <div><div class="leg-title" style="font-weight:600">${esc(it.label)}</div><div class="muted">${it.value} col${it.value === 1 ? "" : "s"} (${pct}%)</div></div>
+      </div>`;
+    }).join("");
+
+    return `<div class="donut-split">
+      <svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" role="img" aria-label="${esc(ariaLabel)}">
+        ${arcs}
+        <text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="18" font-weight="600" fill="var(--text)">${esc(centerValue)}</text>
+        <text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${esc(centerSub)}</text>
+      </svg>
+      <div class="donut-legend">${legend}</div>
+    </div>`;
+  }
+
+  // Gold gradient vertical bar chart with labels above bars (adapted from reference "Bookings Overview")
+  function renderGoldBarsSvg(columns) {
+    const cols = columns.slice(0, 12);
     if (!cols.length) return `<div class="muted">No columns.</div>`;
-    const w = 680, h = 210, padL = 40, padR = 12, padT = 14, padB = 34;
+    const w = 340, h = 175, padL = 28, padR = 8, padT = 20, padB = 26;
     const cw = w - padL - padR, ch = h - padT - padB;
     const slot = cw / cols.length;
-    const bw = Math.max(4, Math.min(20, slot * 0.62));
+    const bw = Math.max(8, Math.min(20, slot * 0.62));
 
     const grid = [0, 50, 100].map((v) => {
       const y = (padT + (1 - v / 100) * ch).toFixed(1);
       return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>
-        <text x="${padL - 6}" y="${Number(y) + 4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${v}%</text>`;
+        <text x="${padL - 4}" y="${Number(y) + 3.5}" text-anchor="end" font-size="9" fill="var(--muted)">${v}</text>`;
     }).join("");
 
-    const step = Math.max(1, Math.ceil(cols.length / 8));
     const bars = cols.map((c, i) => {
-      const total = Math.max(c.count, 1);
-      const missPct = (c.missing / total) * 100;
-      const blankPct = (c.blank_count / total) * 100;
-      const validPct = Math.max(0, 100 - missPct - blankPct);
+      const fillPct = Math.max(0, 100 - c.missing_pct);
+      const bh = Math.max(2, (fillPct / 100) * ch);
       const x = padL + i * slot + (slot - bw) / 2;
-
-      const hValid = (validPct / 100) * ch;
-      const hBlank = (blankPct / 100) * ch;
-      const hMiss = (missPct / 100) * ch;
-
-      const yValid = padT + ch - hValid;
-      const yBlank = yValid - hBlank;
-      const yMiss = yBlank - hMiss;
-
-      const lbl = (i % step === 0 || i === cols.length - 1)
-        ? `<text x="${(x + bw / 2).toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${esc(shortLabel(c.name, 9))}</text>` : "";
-
+      const y = padT + ch - bh;
+      const topLbl = Math.round(fillPct);
       return `<g data-sbar-col="${esc(c.name)}" style="cursor:pointer">
-        <title>${esc(c.name)} — Valid: ${validPct.toFixed(1)}%, Blank: ${blankPct.toFixed(1)}%, Missing: ${missPct.toFixed(1)}%</title>
-        ${hValid > 0 ? `<rect x="${x.toFixed(1)}" y="${yValid.toFixed(1)}" width="${bw.toFixed(1)}" height="${hValid.toFixed(1)}" fill="var(--c1)"/>` : ""}
-        ${hBlank > 0 ? `<rect x="${x.toFixed(1)}" y="${yBlank.toFixed(1)}" width="${bw.toFixed(1)}" height="${hBlank.toFixed(1)}" fill="var(--c2)"/>` : ""}
-        ${hMiss > 0 ? `<rect x="${x.toFixed(1)}" y="${yMiss.toFixed(1)}" width="${bw.toFixed(1)}" height="${hMiss.toFixed(1)}" fill="var(--c3)"/>` : ""}
-        ${lbl}
+        <title>${esc(c.name)} — ${fillPct.toFixed(1)}% non-null (${c.missing.toLocaleString()} missing)</title>
+        <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2.5" fill="url(#goldBarGrad)"/>
+        <text x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="var(--text)">${topLbl}</text>
+        <text x="${(x + bw / 2).toFixed(1)}" y="${h - 7}" text-anchor="middle" font-size="8.5" fill="var(--muted)">${esc(shortLabel(c.name, 5))}</text>
       </g>`;
     }).join("");
 
-    return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:225px" role="img" aria-label="Per-column cell composition">
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Per-column fill percentage">
+      <defs>
+        <linearGradient id="goldBarGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--c1)"/>
+          <stop offset="100%" stop-color="var(--c5)"/>
+        </linearGradient>
+      </defs>
       ${grid}${bars}
-    </svg>
-    <div class="legend">
-      <span class="legend-item"><span class="swatch-ring" style="border-color:var(--c1)"></span>Valid</span>
-      <span class="legend-item"><span class="swatch-ring" style="border-color:var(--c2)"></span>Blank</span>
-      <span class="legend-item"><span class="swatch-ring" style="border-color:var(--c3)"></span>Missing</span>
-    </div>`;
+    </svg>`;
   }
 
   // Overview rendering
   function renderOverview() {
     const ov = S.profile.overview;
-    const dupHero = ov.duplicate_rows !== null ? `${ov.duplicate_pct}%` : "Skipped";
-    const dupSub = ov.duplicate_rows !== null
-      ? `${ov.duplicate_rows.toLocaleString()} exact duplicate row${ov.duplicate_rows === 1 ? "" : "s"}`
-      : ov.duplicate_note;
+    const validCells = Math.max(0, ov.total_cells - ov.missing_cells - ov.blank_cells);
+    const completePct = ov.total_cells > 0 ? ((validCells / ov.total_cells) * 100).toFixed(1) + "%" : "—";
+    const dupVal = ov.duplicate_rows !== null ? ov.duplicate_rows.toLocaleString() : "Skipped";
+    const dupTag = ov.duplicate_rows !== null ? `${ov.duplicate_pct}%` : "";
 
     $("overviewCards").innerHTML = [
-      { k: "Total Rows", v: ov.rows.toLocaleString(), sub: `Format: ${S.profile.source.format.toUpperCase()} · ${S.profile.source.file_size_human}` },
-      { k: "Total Columns", v: ov.columns.toLocaleString(), sub: `Estimated RAM: ${ov.memory_human}` },
-      { k: "Missing Rate", v: `${ov.missing_pct}%`, sub: `${ov.missing_cells.toLocaleString()} missing · ${ov.blank_cells.toLocaleString()} blank` },
-      { k: "Duplicate Rate", v: dupHero, sub: dupSub },
-    ].map((c) => `<div class="card"><div class="card-k">${esc(c.k)}</div><div class="card-v">${esc(c.v)}</div><div class="card-sub">${esc(c.sub)}</div></div>`).join("");
+      { icon: ICONS.rows, k: "Total Rows", v: ov.rows.toLocaleString(), tag: S.profile.source.format.toUpperCase(), sub: S.profile.source.file_size_human },
+      { icon: ICONS.cols, k: "Total Columns", v: ov.columns.toLocaleString(), tag: `${Object.keys(ov.type_mix).length} types`, sub: `${ov.total_cells.toLocaleString()} total cells` },
+      { icon: ICONS.miss, k: "Missing Cells", v: ov.missing_cells.toLocaleString(), tag: `${ov.missing_pct}%`, sub: `Blank strings: ${ov.blank_cells.toLocaleString()}` },
+      { icon: ICONS.dup, k: "Duplicate Rows", v: dupVal, tag: dupTag, sub: ov.duplicate_note || "Exact full-row matches" },
+      { icon: ICONS.mem, k: "Memory Footprint", v: ov.memory_human, tag: completePct + " valid", sub: "Estimated in-memory size" },
+    ].map((c) => `
+      <div class="card">
+        <span class="gold-badge" aria-hidden="true">${c.icon}</span>
+        <div class="card-body">
+          <div class="card-k">${esc(c.k)}</div>
+          <div class="card-val-row"><span class="card-v">${esc(c.v)}</span>${c.tag ? `<span class="card-tag">${esc(c.tag)}</span>` : ""}</div>
+          <div class="card-sub">${esc(c.sub)}</div>
+        </div>
+      </div>`).join("");
 
-    // Trend chart
+    // Panel 1: Completeness trend
     const totalCols = S.profile.columns.length;
-    $("trendMeta").textContent = totalCols > 30 ? `First 30 of ${totalCols} columns` : `${totalCols} columns`;
-    $("trendChartWrap").innerHTML = renderColumnTrendSvg(S.profile.columns);
+    $("trendMeta").textContent = totalCols > 18 ? `First 18 of ${totalCols}` : `${totalCols} cols`;
+    $("trendChartWrap").innerHTML = renderGoldAreaChartSvg(S.profile.columns);
     $("trendChartWrap").querySelectorAll("[data-trend-col]").forEach((el) => {
       el.addEventListener("click", () => { S.selectedCol = el.dataset.trendCol; renderColumnExplorer(); updateContextBar(); switchTab("columns"); });
     });
 
-    // Type distribution donut
+    // Panel 2: Top distinct / missing columns ranked list (reference "Top Services" style)
+    const topCols = [...S.profile.columns]
+      .sort((a, b) => (b.missing_pct - a.missing_pct) || (b.distinct_count - a.distinct_count))
+      .slice(0, 5);
+    const maxDistinct = Math.max(...topCols.map((c) => c.distinct_count), 1);
+    $("topColsListWrap").innerHTML = topCols.map((c) => {
+      const barPct = c.missing_pct > 0 ? Math.max(4, c.missing_pct) : Math.max(8, (c.distinct_count / maxDistinct) * 100);
+      const rightLabel = c.missing > 0 ? `${c.missing.toLocaleString()} miss` : `${c.distinct_count.toLocaleString()} uniq`;
+      return `<div class="rank-item">
+        <div class="rank-top">
+          <button type="button" class="rank-name" data-rank-col="${esc(c.name)}">
+            <span class="gold-badge sm" aria-hidden="true">${ICONS.col}</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(shortLabel(c.name, 18))}</span>
+          </button>
+          <span class="muted" style="color:var(--text);font-weight:600">${rightLabel}</span>
+        </div>
+        <div class="rank-track"><div class="rank-fill" style="width:${barPct.toFixed(1)}%"></div></div>
+      </div>`;
+    }).join("");
+    $("topColsListWrap").querySelectorAll("[data-rank-col]").forEach((b) => {
+      b.addEventListener("click", () => { S.selectedCol = b.dataset.rankCol; renderColumnExplorer(); updateContextBar(); switchTab("columns"); });
+    });
+
+    // Panel 3: Column Type Mix donut
     const typeItems = Object.entries(ov.type_mix).map(([k, v], i) => ({
-      key: k, label: k, value: v, color: PALETTE[i % PALETTE.length],
+      label: k, value: v, color: PALETTE[i % PALETTE.length],
     }));
-    $("typeDonutWrap").innerHTML = renderDonutSvg(typeItems, String(ov.columns), "Column data-type distribution", "type");
+    $("typeDonutWrap").innerHTML = renderGoldDonut(typeItems, String(ov.columns), "Columns", "Column data-type mix");
     $("typeDonutWrap").querySelectorAll("[data-donut-key]").forEach((el) => {
       el.addEventListener("click", () => {
         const match = S.profile.columns.find((c) => c.inferred_type === el.dataset.donutKey);
@@ -998,34 +1066,25 @@
       });
     });
 
-    // Stacked bar chart
-    $("stackedBarWrap").innerHTML = renderStackedColumnsSvg(S.profile.columns);
+    // Panel 4: Per-column Fill % bars
+    $("stackedBarWrap").innerHTML = renderGoldBarsSvg(S.profile.columns);
     $("stackedBarWrap").querySelectorAll("[data-sbar-col]").forEach((el) => {
       el.addEventListener("click", () => { S.selectedCol = el.dataset.sbarCol; renderColumnExplorer(); updateContextBar(); switchTab("columns"); });
     });
 
-    // Cell completeness donut
-    const validCells = Math.max(0, ov.total_cells - ov.missing_cells - ov.blank_cells);
-    const completePct = ov.total_cells > 0 ? ((validCells / ov.total_cells) * 100).toFixed(1) + "%" : "—";
-    $("cellTotalLabel").textContent = `${ov.total_cells.toLocaleString()} total cells`;
-    $("cellDonutWrap").innerHTML = renderDonutSvg([
-      { label: "Valid", value: validCells, color: "var(--c1)" },
-      { label: "Blank", value: ov.blank_cells, color: "var(--c2)" },
-      { label: "Missing", value: ov.missing_cells, color: "var(--c3)" },
-    ], completePct, "Dataset cell completeness");
-
     // Quality checks
     const checks = S.profile.quality_checks;
+    $("qualityCountMeta").textContent = `${checks.length} finding${checks.length === 1 ? "" : "s"}`;
     $("qualityList").innerHTML = checks.length === 0
       ? `<div class="muted">No notable quality flags detected under default rules.</div>`
-      : checks.slice(0, 20).map((chk, idx) => {
+      : checks.slice(0, 16).map((chk, idx) => {
           const badgeCls = chk.severity === "Potential issue" ? "pill danger" : chk.severity === "Check" ? "pill warn" : "pill";
-          const btnLabel = chk.action?.type === "column" ? "Open column" : "Inspect rows";
+          const btnLabel = chk.action?.type === "column" ? "Open" : "Inspect";
           return `<div class="check-item">
             <div>
               <span class="${badgeCls}">${esc(chk.severity)}</span>
-              <strong style="margin-left:6px">${esc(chk.title)}</strong>
-              <div class="muted" style="margin-top:3px">${esc(chk.rule)}</div>
+              <strong style="margin-left:5px">${esc(chk.title)}</strong>
+              <div class="muted" style="margin-top:2px">${esc(chk.rule)}</div>
             </div>
             <button type="button" data-chk-idx="${idx}">${btnLabel}</button>
           </div>`;
@@ -1046,20 +1105,26 @@
     });
 
     // Missingness
+    $("cellTotalLabel").textContent = `${ov.total_cells.toLocaleString()} total cells`;
     $("missingRuleNote").textContent = ov.missing_rule;
     const ranked = S.profile.missingness.ranked.filter((r) => r.missing > 0 || r.blank_count > 0);
     $("missingBars").innerHTML = ranked.length === 0
       ? `<div class="muted">Zero missing cells or blank strings across all columns.</div>`
-      : ranked.slice(0, 15).map((r) => `
+      : ranked.slice(0, 12).map((r) => `
           <div class="bar-row">
             <button type="button" class="sort-btn" data-miss-col="${esc(r.name)}" title="Filter preview to missing rows in ${esc(r.name)}" style="justify-content:flex-start;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</button>
             <div class="bar-track" aria-label="${esc(r.name)} ${r.missing_pct}% missing"><div class="bar-fill ${r.missing_pct >= 20 ? "warn" : ""}" style="width:${Math.max(2, r.missing_pct)}%"></div></div>
-            <span class="muted">${r.missing.toLocaleString()} (${r.missing_pct}%)${r.blank_count ? ` · ${r.blank_count} blank` : ""}</span>
+            <span class="muted">${r.missing.toLocaleString()} (${r.missing_pct}%)${r.blank_count ? ` · ${r.blank_count}b` : ""}</span>
           </div>`).join("");
 
     $("missingBars").querySelectorAll("[data-miss-col]").forEach((b) => {
       b.addEventListener("click", () => jumpToPreviewWith({ filter: { column: b.dataset.missCol, op: "is_null" } }));
     });
+
+    $("cellSummaryRow").innerHTML = `
+      <div class="stat-box"><div class="k">Valid Cells</div><div class="v" style="color:var(--c1)">${validCells.toLocaleString()} (${completePct})</div></div>
+      <div class="stat-box"><div class="k">Missing (Null)</div><div class="v">${ov.missing_cells.toLocaleString()} (${ov.missing_pct}%)</div></div>
+      <div class="stat-box"><div class="k">Blank Strings</div><div class="v">${ov.blank_cells.toLocaleString()}</div></div>`;
 
     const mx = S.profile.missingness.matrix;
     if (mx.mode === "omitted") {
@@ -1070,8 +1135,8 @@
         `<span class="m-cell ${m ? "miss" : ""}" title="Row ${r.row} · ${esc(mx.columns[ci])}: ${m ? "Missing" : "Present"}"></span>`
       ).join("")).join("");
       $("missingMatrixWrap").innerHTML = `
-        <div class="muted" style="margin-bottom:6px">Missingness Matrix (${esc(mx.reason)} Coral = missing)</div>
-        <div style="overflow-x:auto"><div class="matrix-grid" style="grid-template-columns:repeat(${cols},14px)">${cells}</div></div>`;
+        <div class="muted" style="margin-bottom:5px">Missingness Matrix (${esc(mx.reason)} Gold = missing)</div>
+        <div style="overflow-x:auto"><div class="matrix-grid" style="grid-template-columns:repeat(${cols},13px)">${cells}</div></div>`;
     }
 
     renderInventoryTable();
@@ -1089,7 +1154,7 @@
     tbody.innerHTML = cols.map((c) => `
       <tr class="clickable" tabindex="0" data-inv-col="${esc(c.name)}">
         <td><strong>${esc(c.name)}</strong> <span class="muted">(${esc(c.source_dtype)})</span></td>
-        <td><span class="pill">${esc(c.inferred_type)}</span></td>
+        <td><span class="pill accent">${esc(c.inferred_type)}</span></td>
         <td>${c.non_null.toLocaleString()}</td>
         <td>${c.missing_pct}%</td>
         <td>${c.distinct_count.toLocaleString()} <span class="muted">(${c.distinct_pct}%)</span></td>
@@ -1122,7 +1187,7 @@
     else if (c.inferred_type === "boolean") vals = [s.true_count || 0, s.false_count || 0, s.null_count || 0];
     else vals = (s.top_categories || []).slice(0, 8).map((x) => x.count);
     if (!vals.length || Math.max(...vals) === 0) return `<span class="muted">—</span>`;
-    const mx = Math.max(...vals), w = 100, h = 22, bw = Math.max(3, (w - (vals.length - 1) * 2) / vals.length);
+    const mx = Math.max(...vals), w = 96, h = 20, bw = Math.max(3, (w - (vals.length - 1) * 2) / vals.length);
     const rects = vals.map((v, i) => {
       const bh = Math.max(1, (v / mx) * (h - 2));
       return `<rect x="${(i * (bw + 2)).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="var(--c1)"/>`;
@@ -1165,7 +1230,7 @@
     ].join(" ");
 
     const notesHtml = col.type_notes.length
-      ? `<div class="notice" style="margin:10px 0">${col.type_notes.map((n) => `<div>• ${esc(n)}</div>`).join("")}</div>` : "";
+      ? `<div class="notice" style="margin:8px 0">${col.type_notes.map((n) => `<div>• ${esc(n)}</div>`).join("")}</div>` : "";
 
     let typeSection = "";
     if (col.inferred_type === "integer" || col.inferred_type === "decimal") {
@@ -1180,7 +1245,7 @@
           <div class="stat-box"><div class="k">Max</div><div class="v">${fmtNum(s.max)}</div></div>
           <div class="stat-box"><div class="k">IQR Outliers (1.5×IQR)</div><div class="v">${s.outlier_count} (${s.outlier_pct}%)</div></div>
         </div>
-        ${s.outlier_count > 0 ? `<button type="button" id="inspectOutliersBtn" style="margin-bottom:10px">Filter preview to ${s.outlier_count} outlier candidates</button>` : ""}
+        ${s.outlier_count > 0 ? `<button type="button" id="inspectOutliersBtn" style="margin-bottom:8px">Filter preview to ${s.outlier_count} outlier candidates</button>` : ""}
         <h3>Histogram <span class="muted">(click any bar to filter preview)</span></h3>
         <div id="colHistWrap">${renderHistogramSvg(s.histogram)}</div>
         <h3>Box Plot</h3>
@@ -1216,7 +1281,7 @@
     $("colDetail").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
         <div>
-          <h2 style="margin:0 0 6px">${esc(col.name)}</h2>
+          <h2 style="margin:0 0 6px;font-size:15px">${esc(col.name)}</h2>
           <div>${badges}</div>
         </div>
         <button type="button" id="colFilterMissingBtn" ${col.missing === 0 ? "disabled" : ""}>Filter missing rows (${col.missing})</button>
@@ -1229,7 +1294,7 @@
       </div>
       ${notesHtml}
       ${typeSection}
-      <div class="grid-2" style="margin-top:14px">
+      <div class="grid-2" style="margin-top:12px">
         <div>
           <h3>Frequent Values</h3>
           <div class="table-wrap"><table><thead><tr><th>Value</th><th>Count</th><th>%</th></tr></thead><tbody>${freqRows || "<tr><td colspan='3' class='muted'>None</td></tr>"}</tbody></table></div>
@@ -1265,7 +1330,7 @@
   function renderHistogramSvg(bins) {
     if (!bins || !bins.length) return `<div class="muted">No finite numeric values to plot.</div>`;
     const mx = Math.max(...bins.map((b) => b.count), 1);
-    const w = 640, h = 175, padL = 42, padB = 26, cw = w - padL - 12, ch = h - padB - 14;
+    const w = 640, h = 170, padL = 42, padB = 26, cw = w - padL - 12, ch = h - padB - 14;
     const bw = cw / bins.length;
     const grid = [0, 0.5, 1].map((t) => {
       const y = (12 + ch * (1 - t)).toFixed(1);
@@ -1274,9 +1339,10 @@
     const bars = bins.map((b, i) => {
       const bh = (b.count / mx) * ch;
       const x = padL + i * bw, y = 12 + (ch - bh);
-      return `<rect data-bin-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="var(--c1)" style="cursor:pointer"><title>[${fmtNum(b.x0)}, ${fmtNum(b.x1)}]: ${b.count.toLocaleString()} rows</title></rect>`;
+      return `<rect data-bin-idx="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="url(#histGoldGrad)" style="cursor:pointer"><title>[${fmtNum(b.x0)}, ${fmtNum(b.x1)}]: ${b.count.toLocaleString()} rows</title></rect>`;
     }).join("");
     return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:680px" role="img" aria-label="Numeric histogram">
+      <defs><linearGradient id="histGoldGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--c1)"/><stop offset="100%" stop-color="var(--c5)"/></linearGradient></defs>
       ${grid}
       <text x="${padL - 5}" y="18" text-anchor="end" font-size="11" fill="var(--muted)">${mx}</text>
       <text x="${padL}" y="${h - 6}" font-size="11" fill="var(--muted)">${fmtNum(bins[0].x0)}</text>
@@ -1287,18 +1353,18 @@
 
   function renderBoxPlotSvg(s) {
     if (s.min === null || s.max === null || s.min === s.max) return `<div class="muted">Single distinct value (${fmtNum(s.min)}).</div>`;
-    const w = 640, h = 66, pad = 28, span = s.max - s.min;
+    const w = 640, h = 64, pad = 28, span = s.max - s.min;
     const sx = (v) => pad + ((v - s.min) / span) * (w - pad * 2);
     const xMin = sx(s.min), xQ1 = sx(s.q25), xMed = sx(s.median), xQ3 = sx(s.q75), xMax = sx(s.max);
     return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:680px" role="img" aria-label="Box plot summary">
       <line x1="${xMin}" y1="26" x2="${xMax}" y2="26" stroke="var(--muted)" stroke-width="2"/>
       <line x1="${xMin}" y1="16" x2="${xMin}" y2="36" stroke="var(--muted)" stroke-width="2"/>
       <line x1="${xMax}" y1="16" x2="${xMax}" y2="36" stroke="var(--muted)" stroke-width="2"/>
-      <rect x="${xQ1}" y="12" width="${Math.max(2, xQ3 - xQ1)}" height="28" fill="var(--ok-bg)" stroke="var(--c1)" stroke-width="2"/>
-      <line x1="${xMed}" y1="12" x2="${xMed}" y2="40" stroke="var(--c2)" stroke-width="3"/>
-      <text x="${xMin}" y="58" font-size="11" fill="var(--muted)">min ${fmtNum(s.min)}</text>
-      <text x="${xMed}" y="58" text-anchor="middle" font-size="11" fill="var(--text)">med ${fmtNum(s.median)}</text>
-      <text x="${xMax}" y="58" text-anchor="end" font-size="11" fill="var(--muted)">max ${fmtNum(s.max)}</text>
+      <rect x="${xQ1}" y="12" width="${Math.max(2, xQ3 - xQ1)}" height="28" fill="var(--accent-soft)" stroke="var(--c1)" stroke-width="2"/>
+      <line x1="${xMed}" y1="12" x2="${xMed}" y2="40" stroke="var(--c3)" stroke-width="3"/>
+      <text x="${xMin}" y="56" font-size="11" fill="var(--muted)">min ${fmtNum(s.min)}</text>
+      <text x="${xMed}" y="56" text-anchor="middle" font-size="11" fill="var(--text)">med ${fmtNum(s.median)}</text>
+      <text x="${xMax}" y="56" text-anchor="end" font-size="11" fill="var(--muted)">max ${fmtNum(s.max)}</text>
     </svg>`;
   }
 
@@ -1313,7 +1379,7 @@
     }).join("");
     const bars = bins.map((b, i) => {
       const bh = (b.count / mx) * ch;
-      return `<rect data-tbin-idx="${i}" x="${(padL + i * bw).toFixed(1)}" y="${(12 + ch - bh).toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="var(--c2)" style="cursor:pointer"><title>${esc(b.label)}: ${b.count.toLocaleString()}</title></rect>`;
+      return `<rect data-tbin-idx="${i}" x="${(padL + i * bw).toFixed(1)}" y="${(12 + ch - bh).toFixed(1)}" width="${Math.max(2, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="var(--c2)" style="cursor:pointer"><title>${esc(b.label)}: ${b.count.toLocaleString()}</title></rect>`;
     }).join("");
     return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:680px" role="img" aria-label="Time-binned counts">
       ${grid}
@@ -1355,7 +1421,7 @@
       const rows = d.matrix.map((row, i) => `<tr><th>${esc(d.numeric_columns[i])}</th>${row.map((cell) => {
         if (cell.r === null) return `<td class="muted" title="Insufficient pairs (${cell.n_pairs})">—</td>`;
         const alpha = Math.min(0.62, Math.abs(cell.r) * 0.62);
-        const bg = cell.r >= 0 ? `rgba(34, 230, 214, ${alpha.toFixed(2)})` : `rgba(251, 113, 133, ${alpha.toFixed(2)})`;
+        const bg = cell.r >= 0 ? `rgba(245, 184, 61, ${alpha.toFixed(2)})` : `rgba(234, 88, 12, ${alpha.toFixed(2)})`;
         const showText = d.numeric_columns.length <= 12 ? cell.r.toFixed(2) : "";
         return `<td class="corr-cell" style="background:${bg}" tabindex="0" data-sx="${esc(cell.x)}" data-sy="${esc(cell.y)}" title="${esc(cell.x)} vs ${esc(cell.y)}: r=${cell.r} (n=${cell.n_pairs.toLocaleString()})">${showText}</td>`;
       }).join("")}</tr>`).join("");
@@ -1420,7 +1486,7 @@
     const xs = d.points.map((p) => p[0]), ys = d.points.map((p) => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const dx = x1 - x0 || 1, dy = y1 - y0 || 1;
-    const w = 680, h = 260, pad = 46;
+    const w = 680, h = 250, pad = 46;
     const grid = [0, 0.5, 1].map((t) => {
       const y = (12 + (1 - t) * (h - pad)).toFixed(1);
       return `<line x1="${pad}" y1="${y}" x2="${w - 16}" y2="${y}" stroke="var(--grid)"/>`;
@@ -1428,7 +1494,7 @@
     const dots = d.points.map(([vx, vy, row]) => {
       const px = pad + ((vx - x0) / dx) * (w - pad - 16);
       const py = 12 + (1 - (vy - y0) / dy) * (h - pad);
-      return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="var(--c1)" fill-opacity="0.72"><title>Row ${row}: (${fmtNum(vx)}, ${fmtNum(vy)})</title></circle>`;
+      return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.8" fill="var(--c1)" fill-opacity="0.75"><title>Row ${row}: (${fmtNum(vx)}, ${fmtNum(vy)})</title></circle>`;
     }).join("");
     $("scatterChart").innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:740px" role="img" aria-label="Scatter plot ${esc(d.x_col)} vs ${esc(d.y_col)}">
       ${grid}
@@ -1442,7 +1508,7 @@
     </svg>`;
   }
 
-  // Interactive Data Preview with paging, per-column filters, resizing, and virtualized viewport rows
+  // Interactive Data Preview
   $("pageSizeSel").addEventListener("change", () => { S.preview.pageSize = Number($("pageSizeSel").value); S.preview.page = 1; loadPreview(); });
   $("prevPageBtn").addEventListener("click", () => { if (S.preview.page > 1) { S.preview.page--; loadPreview(); } });
   $("nextPageBtn").addEventListener("click", () => { if (S.preview.data && S.preview.page < S.preview.data.total_pages) { S.preview.page++; loadPreview(); } });
@@ -1454,7 +1520,7 @@
     if (!menu.classList.contains("hidden") && S.profile) {
       menu.innerHTML = `<div class="popover-row" style="max-height:280px;overflow-y:auto">` +
         S.profile.columns.map((c) => `
-          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px">
             <input type="checkbox" data-vis-col="${esc(c.name)}" ${S.preview.visibleCols.includes(c.name) ? "checked" : ""}>
             ${esc(c.name)}
           </label>`).join("") + `</div>`;
@@ -1517,8 +1583,8 @@
       if (meta && (meta.inferred_type === "integer" || meta.inferred_type === "decimal" || meta.inferred_type === "date/time")) {
         const isDt = meta.inferred_type === "date/time";
         return `<th><div style="display:flex;gap:3px">
-          <input data-fmin="${esc(c)}" placeholder="${isDt ? "from" : "min"}" value="${esc(active?.min ?? "")}" style="width:50%;font-size:12px;padding:2px 4px" aria-label="Min ${esc(c)}">
-          <input data-fmax="${esc(c)}" placeholder="${isDt ? "to" : "max"}" value="${esc(active?.max ?? "")}" style="width:50%;font-size:12px;padding:2px 4px" aria-label="Max ${esc(c)}">
+          <input data-fmin="${esc(c)}" placeholder="${isDt ? "from" : "min"}" value="${esc(active?.min ?? "")}" style="width:50%;font-size:11.5px;padding:2px 4px" aria-label="Min ${esc(c)}">
+          <input data-fmax="${esc(c)}" placeholder="${isDt ? "to" : "max"}" value="${esc(active?.max ?? "")}" style="width:50%;font-size:11.5px;padding:2px 4px" aria-label="Max ${esc(c)}">
         </div></th>`;
       }
       if (meta && (meta.inferred_type === "category" || meta.inferred_type === "boolean")) {
@@ -1526,13 +1592,13 @@
           const valStr = fv.value === null ? "" : String(fv.value);
           return `<option value="${esc(valStr)}" ${active?.op === "eq" && String(active.value) === valStr ? "selected" : ""}>${esc(fv.label)} (${fv.count})</option>`;
         }).join("");
-        return `<th><select data-fcat="${esc(c)}" style="width:100%;font-size:12px;padding:2px 4px" aria-label="Filter ${esc(c)}">
+        return `<th><select data-fcat="${esc(c)}" style="width:100%;font-size:11.5px;padding:2px 4px" aria-label="Filter ${esc(c)}">
           <option value="">All</option>
           <option value="__NULL__" ${active?.op === "is_null" ? "selected" : ""}>[NULL]</option>
           ${opts}
         </select></th>`;
       }
-      return `<th><input data-ftext="${esc(c)}" placeholder="contains…" value="${esc(active?.op === "contains" ? active.value : "")}" style="width:100%;font-size:12px;padding:2px 6px" aria-label="Filter ${esc(c)}"></th>`;
+      return `<th><input data-ftext="${esc(c)}" placeholder="contains…" value="${esc(active?.op === "contains" ? active.value : "")}" style="width:100%;font-size:11.5px;padding:2px 6px" aria-label="Filter ${esc(c)}"></th>`;
     }).join("");
 
     $("previewHead").innerHTML = `
@@ -1594,7 +1660,7 @@
     });
   }
 
-  // Virtualize rows inside the scroll container so only visible rows exist in the DOM
+  // Virtualize rows inside the scroll container
   const ROW_H = 34;
   $("previewScroll").addEventListener("scroll", () => { if (S.preview.data) renderVirtualRows(); });
 
@@ -1607,7 +1673,7 @@
       return;
     }
     const scroller = $("previewScroll");
-    const headerOffset = 68;
+    const headerOffset = 66;
     const scrollTop = Math.max(0, scroller.scrollTop - headerOffset);
     const viewH = scroller.clientHeight || 500;
     const startIdx = Math.max(0, Math.floor(scrollTop / ROW_H) - 4);
